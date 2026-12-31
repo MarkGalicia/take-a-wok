@@ -9,8 +9,8 @@ export interface MarketingHeaderProps {
 
 export function MarketingHeader({ isAuthenticated = false }: MarketingHeaderProps) {
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-[#E8BE66]/15 bg-[#050302]/75 text-[#F7E3BA] backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-[#E8BE66]/15 bg-[#060403]/95 text-[#F7E3BA]">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
         <div className="flex min-w-0 items-center gap-6 lg:gap-8">
           <BrandLogo variant="cinema" />
           <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">

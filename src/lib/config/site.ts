@@ -21,10 +21,10 @@ export const siteConfig = {
   serviceName: "take-a-wok",
   marketingNav: [
     { label: "Story", href: "/#story" },
+    { label: "3D Menu", href: "/#flavors" },
+    { label: "Full Menu", href: "/#menuBoard" },
     { label: "Craft", href: "/#craft" },
-    { label: "Menu", href: "/#menu" },
-    { label: "About", href: "/about" },
-    { label: "Contact", href: "/contact" },
+    { label: "Feedback", href: "/#feedback" },
   ] satisfies NavItem[],
   legalNav: [
     { label: "Privacy", href: "/privacy" },

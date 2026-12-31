@@ -18,6 +18,54 @@ export type Database = {
   };
   public: {
     Tables: {
+      experience_feedback: {
+        Row: {
+          created_at: string;
+          device_type: "mobile" | "desktop" | "tablet";
+          experience_note: string;
+          focus_area:
+            | "3D Cooking Scroll"
+            | "3D Menu Showcase"
+            | "Mobile Experience"
+            | "Food & Pricing"
+            | "Overall Idea";
+          id: string;
+          improvement_idea: string | null;
+          rating: number;
+          visitor_name: string;
+        };
+        Insert: {
+          created_at?: string;
+          device_type?: "mobile" | "desktop" | "tablet";
+          experience_note: string;
+          focus_area:
+            | "3D Cooking Scroll"
+            | "3D Menu Showcase"
+            | "Mobile Experience"
+            | "Food & Pricing"
+            | "Overall Idea";
+          id?: string;
+          improvement_idea?: string | null;
+          rating: number;
+          visitor_name: string;
+        };
+        Update: {
+          created_at?: string;
+          device_type?: "mobile" | "desktop" | "tablet";
+          experience_note?: string;
+          focus_area?:
+            | "3D Cooking Scroll"
+            | "3D Menu Showcase"
+            | "Mobile Experience"
+            | "Food & Pricing"
+            | "Overall Idea";
+          id?: string;
+          improvement_idea?: string | null;
+          rating?: number;
+          visitor_name?: string;
+        };
+        Relationships: [];
+      };
       organization_members: {
         Row: {
           created_at: string;
