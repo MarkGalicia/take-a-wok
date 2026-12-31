@@ -10,6 +10,9 @@ import {
   type TawCategory,
   type TawDrillItem,
 } from "@/lib/menu/take-a-wok-menu-data";
+import type { TawCartEntry } from "@/lib/menu/take-a-wok-cart-types";
+import { TakeAWokBentoMenu } from "@/components/marketing/take-a-wok-bento-menu";
+import { TakeAWokOrderTray } from "@/components/marketing/take-a-wok-order-tray";
 import "./take-a-wok-stride-menu.css";
 
 interface DeckItem {
@@ -32,14 +35,7 @@ interface DeckItem {
   backCard: TawBackCard;
 }
 
-interface CartEntry {
-  key: string;
-  name: string;
-  detail: string;
-  price: number;
-  image: string;
-  qty: number;
-}
+type CartEntry = TawCartEntry;
 
 interface DishMeshBar {
   group: THREE.Group;
@@ -632,9 +628,7 @@ export function TakeAWokStrideMenu() {
   const stormRef = React.useRef<HTMLDivElement | null>(null);
   const shopRef = React.useRef<HTMLElement | null>(null);
   const cardsRef = React.useRef<HTMLDivElement | null>(null);
-  const boardStickyNavRef = React.useRef<HTMLDivElement | null>(null);
-  const filterBarRef = React.useRef<HTMLDivElement | null>(null);
-  const catBlocksRef = React.useRef<HTMLDivElement | null>(null);
+  const menuBoardRef = React.useRef<HTMLDivElement | null>(null);
   const rangeRef = React.useRef<HTMLElement | null>(null);
   const feastTabsRef = React.useRef<HTMLDivElement | null>(null);
   const thumbsRef = React.useRef<HTMLDivElement | null>(null);
@@ -644,16 +638,79 @@ export function TakeAWokStrideMenu() {
   const feastClearBtnRef = React.useRef<HTMLButtonElement | null>(null);
   const trayFabRef = React.useRef<HTMLButtonElement | null>(null);
   const mobileDockRef = React.useRef<HTMLElement | null>(null);
-  const trayBackdropRef = React.useRef<HTMLDivElement | null>(null);
-  const trayRef = React.useRef<HTMLElement | null>(null);
-  const trayCloseRef = React.useRef<HTMLButtonElement | null>(null);
-  const trayListRef = React.useRef<HTMLDivElement | null>(null);
-  const trayTotalRef = React.useRef<HTMLSpanElement | null>(null);
   const slot0Ref = React.useRef<HTMLDivElement | null>(null);
   const slot1Ref = React.useRef<HTMLDivElement | null>(null);
   const slot2Ref = React.useRef<HTMLDivElement | null>(null);
-  const fabBadgeRef = React.useRef<HTMLSpanElement | null>(null);
-  const dockBadgeRef = React.useRef<HTMLSpanElement | null>(null);
+
+  const [cart, setCart] = React.useState<TawCartEntry[]>([]);
+  const [trayOpen, setTrayOpen] = React.useState(false);
+  const [bentoCatId, setBentoCatId] = React.useState<string>(CATS[0]!.id);
+
+  const totalCartQty = React.useMemo(() => cart.reduce((s, it) => s + it.qty, 0), [cart]);
+
+  const bumpTrayFab = React.useCallback(() => {
+    const fab = trayFabRef.current;
+    if (!fab) return;
+    fab.classList.remove("bump");
+    void fab.offsetWidth;
+    fab.classList.add("bump");
+  }, []);
+
+  const flyToCartRef = React.useRef<
+    (sourceEl: Element, imgSrc: string, onDone?: (() => void) | null, delayMs?: number) => void
+  >(() => {});
+
+  const handleAddToCart = React.useCallback(
+    (item: Omit<TawCartEntry, "qty">, sourceEl?: Element) => {
+      setCart((prev) => {
+        const idx = prev.findIndex((c) => c.key === item.key);
+        if (idx >= 0) {
+          return prev.map((c, i) => (i === idx ? { ...c, qty: c.qty + 1 } : c));
+        }
+        return [...prev, { ...item, qty: 1 }];
+      });
+      const reduced =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (sourceEl && !reduced) {
+        flyToCartRef.current(sourceEl, item.image, () => bumpTrayFab());
+      } else {
+        bumpTrayFab();
+      }
+    },
+    [bumpTrayFab]
+  );
+
+  const handleIncrementCart = React.useCallback((key: string) => {
+    setCart((prev) => prev.map((c) => (c.key === key ? { ...c, qty: c.qty + 1 } : c)));
+  }, []);
+
+  const handleDecrementCart = React.useCallback((key: string) => {
+    setCart((prev) =>
+      prev.map((c) => (c.key === key ? { ...c, qty: c.qty - 1 } : c)).filter((c) => c.qty > 0)
+    );
+  }, []);
+
+  const handleClearCart = React.useCallback(() => {
+    setCart([]);
+  }, []);
+
+  const addToCartBridgeRef = React.useRef(handleAddToCart);
+  addToCartBridgeRef.current = handleAddToCart;
+
+  const selectBentoCatBridgeRef = React.useRef((catId: string, scrollToBoard = false) => {
+    if (catId !== "all") {
+      setBentoCatId(catId);
+    }
+    if (scrollToBoard) {
+      const board = menuBoardRef.current;
+      if (board) {
+        const navH = window.innerWidth < 820 ? 58 : 72;
+        const top = Math.max(0, window.scrollY + board.getBoundingClientRect().top - navH);
+        window.scrollTo({ top, behavior: "smooth" });
+      }
+    }
+  });
 
   React.useEffect(() => {
     const root = rootRef.current;
@@ -694,9 +751,6 @@ export function TakeAWokStrideMenu() {
     const stormEl = stormRef.current;
     const shopEl = shopRef.current;
     const cardsEl = cardsRef.current;
-    const boardStickyNav = boardStickyNavRef.current;
-    const filterBarEl = filterBarRef.current;
-    const catBlocksEl = catBlocksRef.current;
     const rangeEl = rangeRef.current;
     const feastTabsEl = feastTabsRef.current;
     const thumbsEl = thumbsRef.current;
@@ -706,13 +760,6 @@ export function TakeAWokStrideMenu() {
     const feastClearBtn = feastClearBtnRef.current;
     const trayFab = trayFabRef.current;
     const mobileDock = mobileDockRef.current;
-    const trayBackdrop = trayBackdropRef.current;
-    const trayEl = trayRef.current;
-    const trayClose = trayCloseRef.current;
-    const trayList = trayListRef.current;
-    const trayTotal = trayTotalRef.current;
-    const fabBadge = fabBadgeRef.current;
-    const dockBadge = dockBadgeRef.current;
     const slotEls = [slot0Ref.current!, slot1Ref.current!, slot2Ref.current!];
 
     if (
@@ -754,9 +801,6 @@ export function TakeAWokStrideMenu() {
       !stormEl ||
       !shopEl ||
       !cardsEl ||
-      !boardStickyNav ||
-      !filterBarEl ||
-      !catBlocksEl ||
       !rangeEl ||
       !feastTabsEl ||
       !thumbsEl ||
@@ -765,14 +809,7 @@ export function TakeAWokStrideMenu() {
       !buyPrice ||
       !feastClearBtn ||
       !trayFab ||
-      !mobileDock ||
-      !trayBackdrop ||
-      !trayEl ||
-      !trayClose ||
-      !trayList ||
-      !trayTotal ||
-      !fabBadge ||
-      !dockBadge
+      !mobileDock
     ) {
       return;
     }
@@ -911,8 +948,6 @@ export function TakeAWokStrideMenu() {
     let cardPoke = { idx: -1, start: 0 };
     let hoverCardIdx = -1;
     let hoverTilt = { x: 0, y: 0 };
-    let activeFilter = "all";
-    const cart: CartEntry[] = [];
     let feastSlots: Array<FeastDishPick | null> = [null, null, null];
     let feastTouched = false;
     let feastAutoFilled = false;
@@ -923,64 +958,10 @@ export function TakeAWokStrideMenu() {
     // Clear dynamic containers on mount (safe for React StrictMode double-mount)
     heroTopbar.querySelectorAll("[data-dynamic-tab]").forEach((el) => el.remove());
     cardsEl.innerHTML = "";
-    filterBarEl.innerHTML = "";
     feastTabsEl.innerHTML = "";
     thumbsEl.innerHTML = "";
     stormEl.innerHTML = "";
     inStage.dataset.step = "0";
-
-    const renderTray = () => {
-      if (!cart.length) {
-        trayList.innerHTML = `<p style="color: rgba(246,232,206,0.65); font-size: 13.5px; text-align: center; margin-top: 40px">Your tray is empty. Explore any category above or add dishes from the menu below.</p>`;
-        trayTotal.textContent = "₱0";
-        return;
-      }
-      trayList.innerHTML = "";
-      let sum = 0;
-      cart.forEach((it, idx) => {
-        sum += it.price * it.qty;
-        const row = document.createElement("div");
-        row.className = "taw-tray-item";
-        row.innerHTML = `
-          <div style="display:flex; align-items:center; gap:10px; min-width:0">
-            <img src="${it.image}" alt="" style="width:44px; height:44px; border-radius:8px; object-fit:cover; border:1px solid rgba(232,190,102,0.35); flex-shrink:0" />
-            <div style="min-width:0">
-              <div style="font-weight:700; font-size:13.5px; color:#fff4d8">${it.name}</div>
-              ${it.detail ? `<div style="font-size:11.5px; color:rgba(246,232,206,0.7); margin-top:2px">${it.detail}</div>` : ""}
-              <div class="mono" style="font-size:12px; color:#e8be66; margin-top:3px">₱${it.price * it.qty}</div>
-            </div>
-          </div>
-          <div class="taw-tray-qty">
-            <button type="button" data-act="dec" aria-label="Decrease quantity">−</button>
-            <span class="mono" style="min-width:18px; text-align:center; font-size:12px">${it.qty}</span>
-            <button type="button" data-act="inc" aria-label="Increase quantity">+</button>
-          </div>
-        `;
-        row.querySelector<HTMLButtonElement>('[data-act="dec"]')!.onclick = () => {
-          it.qty--;
-          if (it.qty <= 0) cart.splice(idx, 1);
-          updateCartUI(false);
-        };
-        row.querySelector<HTMLButtonElement>('[data-act="inc"]')!.onclick = () => {
-          it.qty++;
-          updateCartUI(false);
-        };
-        trayList.appendChild(row);
-      });
-      trayTotal.textContent = `₱${sum}`;
-    };
-
-    const updateCartUI = (pop = true) => {
-      const totalQty = cart.reduce((s, it) => s + it.qty, 0);
-      fabBadge.textContent = String(totalQty);
-      dockBadge.textContent = String(totalQty);
-      if (pop && totalQty > 0) {
-        trayFab.classList.remove("bump");
-        void trayFab.offsetWidth;
-        trayFab.classList.add("bump");
-      }
-      renderTray();
-    };
 
     const flyToCart = (
       sourceEl: Element,
@@ -1003,7 +984,7 @@ export function TakeAWokStrideMenu() {
         borderRadius: "12px",
         border: "1.5px solid #e8be66",
         boxShadow: "0 12px 24px rgba(0,0,0,0.48)",
-        zIndex: "95",
+        zIndex: "98",
         pointerEvents: "none",
       });
       document.body.appendChild(ghost);
@@ -1021,7 +1002,7 @@ export function TakeAWokStrideMenu() {
           { transform: `translate(${dx}px, ${dy}px) scale(0.22) rotate(-18deg)`, opacity: 0.15 },
         ],
         {
-          duration: 700,
+          duration: 680,
           delay: delayMs,
           easing: "cubic-bezier(0.5, 0, 0.2, 1)",
           fill: "forwards",
@@ -1033,30 +1014,11 @@ export function TakeAWokStrideMenu() {
       };
     };
 
-    const addToCart = (item: Omit<CartEntry, "qty">, sourceEl?: Element) => {
-      const existing = cart.find((c) => c.key === item.key);
-      if (existing) existing.qty += 1;
-      else cart.push({ ...item, qty: 1 });
-      if (sourceEl && !reducedMotion) {
-        flyToCart(sourceEl, item.image, () => updateCartUI(true));
-      } else {
-        updateCartUI(true);
-      }
-    };
+    flyToCartRef.current = flyToCart;
 
-    const openTray = () => {
-      trayBackdrop.classList.add("open");
-      trayEl.classList.add("open");
+    const addToCart = (item: Omit<CartEntry, "qty">, sourceEl?: Element) => {
+      addToCartBridgeRef.current(item, sourceEl);
     };
-    const closeTray = () => {
-      trayBackdrop.classList.remove("open");
-      trayEl.classList.remove("open");
-    };
-    trayFab.onclick = openTray;
-    const dockTrayBtn = mobileDock.querySelector<HTMLButtonElement>("[data-open-tray]");
-    if (dockTrayBtn) dockTrayBtn.onclick = openTray;
-    trayClose.onclick = closeTray;
-    trayBackdrop.onclick = closeTray;
 
     // Three.js Setup
     let renderer: THREE.WebGLRenderer | null = null;
@@ -1165,251 +1127,12 @@ export function TakeAWokStrideMenu() {
       });
     };
 
-    // Cards & Menu Board
+    // Cards & Bento Menu Bridge
     const cardEls: HTMLElement[] = [];
     const pkEls: HTMLElement[] = [];
-    const filterBtns: Array<{ id: string; el: HTMLButtonElement }> = [];
 
-    const scrollToMenuContent = () => {
-      const navH = window.innerWidth < 820 ? 56 : 64;
-      const stickyH = boardStickyNav.offsetHeight || 54;
-      const blocksTop = window.scrollY + catBlocksEl.getBoundingClientRect().top;
-      const targetY = Math.max(0, blocksTop - navH - stickyH - 12);
-      if (Math.abs(window.scrollY - targetY) > 40) {
-        window.scrollTo({ top: targetY, behavior: "smooth" });
-      }
-    };
-
-    const renderMenuBoard = () => {
-      catBlocksEl.innerHTML = "";
-      const visibleCats = activeFilter === "all" ? CATS : CATS.filter((c) => c.id === activeFilter);
-      visibleCats.forEach((cat) => {
-        const catIdx = CATS.findIndex((c) => c.id === cat.id);
-        const block = document.createElement("div");
-        block.className = "taw-cat-block";
-        block.dataset.catBlock = cat.id;
-        block.style.setProperty("--c", cat.accent);
-
-        const banner = document.createElement("div");
-        banner.className = "taw-cat-banner";
-        banner.innerHTML = `
-          <div>
-            <div class="taw-cat-banner-num">CATEGORY ${cat.num} · STARTING AT ₱${cat.startingPrice}</div>
-            <h4 class="taw-cat-banner-name">${cat.name}</h4>
-            <p class="taw-cat-banner-sub">${cat.tagline}</p>
-          </div>
-          <button type="button" class="taw-cta-gold" data-view3d="${catIdx}">View ${cat.shortLabel} in 3D ↑</button>
-        `;
-        banner.querySelector<HTMLButtonElement>("[data-view3d]")!.onclick = () => {
-          void enterDishMode(catIdx, 0);
-          flavorsEl.scrollIntoView({ behavior: "smooth" });
-        };
-        block.appendChild(banner);
-
-        const secsWrap = document.createElement("div");
-        secsWrap.className = "taw-cat-sections";
-
-        cat.sections.forEach((sec) => {
-          const sub = document.createElement("div");
-          const heading = document.createElement("div");
-          heading.className = "taw-subsec-title";
-          heading.textContent = sec.title;
-          sub.appendChild(heading);
-
-          const grid = document.createElement("div");
-          grid.className = "taw-dish-grid" + (sec.compact ? " compact" : "");
-
-          sec.items.forEach((item) => {
-            const card = document.createElement("div");
-            card.className = "taw-dish-card" + (item.image ? " has-photo" : "");
-            const photoHtml = item.image
-              ? `<div class="taw-dish-photo-wrap">
-                  <img src="${item.image}" alt="${item.name}" loading="lazy" />
-                </div>`
-              : "";
-            const inlineBadgeHtml = item.badge
-              ? `<span class="taw-dish-inline-badge${item.badge.toLowerCase().includes("new") ? " new" : ""}">${item.badge}</span>`
-              : "";
-
-            if (sec.dualPricing) {
-              const subNote = item.alaCarte
-                ? "Served hot Ala Carte or over wok-hei Yang Chao."
-                : "Served hot over smoky wok-hei Yang Chao fried rice.";
-              card.innerHTML = `
-                ${photoHtml}
-                <div class="taw-dish-body">
-                  <div>
-                    <div class="taw-dish-top">
-                      <div class="taw-dish-name">${item.name}${inlineBadgeHtml}</div>
-                      <span class="taw-dish-price-tag">${item.alaCarte ? `₱${item.alaCarte} / ` : ""}₱${item.withYangChao}</span>
-                    </div>
-                    <p class="taw-dish-desc" style="margin-top:4px">${subNote}</p>
-                  </div>
-                  <div class="taw-dish-actions">
-                    ${
-                      item.alaCarte
-                        ? `<button type="button" class="taw-mini-add" data-mode="ala">+ Ala ₱${item.alaCarte}</button>`
-                        : ""
-                    }
-                    <button type="button" class="taw-mini-add primary" data-mode="yc">+ w/ YC ₱${item.withYangChao}</button>
-                  </div>
-                </div>
-              `;
-              const imgTarget = card.querySelector(".taw-dish-photo-wrap") ?? card;
-              const alaBtn = card.querySelector<HTMLButtonElement>('[data-mode="ala"]');
-              const ycBtn = card.querySelector<HTMLButtonElement>('[data-mode="yc"]');
-              if (alaBtn && item.alaCarte) {
-                alaBtn.onclick = () =>
-                  addToCart(
-                    {
-                      key: `${cat.id}-${item.name}-ala`,
-                      name: `${item.name} (Ala Carte)`,
-                      detail: cat.name,
-                      price: item.alaCarte!,
-                      image: item.image || cat.image,
-                    },
-                    imgTarget
-                  );
-              }
-              if (ycBtn && item.withYangChao) {
-                ycBtn.onclick = () =>
-                  addToCart(
-                    {
-                      key: `${cat.id}-${item.name}-yc`,
-                      name: `${item.name} w/ Yang Chao`,
-                      detail: cat.name,
-                      price: item.withYangChao!,
-                      image: item.image || cat.image,
-                    },
-                    imgTarget
-                  );
-              }
-            } else if (sec.wingFlavors) {
-              card.innerHTML = `
-                ${photoHtml}
-                <div class="taw-dish-body">
-                  <div>
-                    <div class="taw-dish-top">
-                      <div class="taw-dish-name">${item.name}${inlineBadgeHtml}</div>
-                      <span class="taw-dish-price-tag">₱110–₱215</span>
-                    </div>
-                    <p class="taw-dish-desc" style="margin-top:4px">${item.description ?? ""}</p>
-                  </div>
-                  <div class="taw-dish-actions">
-                    <button type="button" class="taw-mini-add" data-sz="2">2pc ₱110</button>
-                    <button type="button" class="taw-mini-add" data-sz="4">4pc ₱150</button>
-                    <button type="button" class="taw-mini-add primary" data-sz="6">6pc ₱215</button>
-                  </div>
-                </div>
-              `;
-              const imgTarget = card.querySelector(".taw-dish-photo-wrap") ?? card;
-              card.querySelector<HTMLButtonElement>('[data-sz="2"]')!.onclick = () =>
-                addToCart(
-                  {
-                    key: `w2-${item.name}`,
-                    name: "Wings 2 pcs w/ Garlic Rice",
-                    detail: item.name,
-                    price: 110,
-                    image: item.image || cat.image,
-                  },
-                  imgTarget
-                );
-              card.querySelector<HTMLButtonElement>('[data-sz="4"]')!.onclick = () =>
-                addToCart(
-                  {
-                    key: `w4-${item.name}`,
-                    name: "Wings 4 pcs",
-                    detail: item.name,
-                    price: 150,
-                    image: item.image || cat.image,
-                  },
-                  imgTarget
-                );
-              card.querySelector<HTMLButtonElement>('[data-sz="6"]')!.onclick = () =>
-                addToCart(
-                  {
-                    key: `w6-${item.name}`,
-                    name: "Wings 6 pcs",
-                    detail: item.name,
-                    price: 215,
-                    image: item.image || cat.image,
-                  },
-                  imgTarget
-                );
-            } else {
-              const flavorHtml = item.flavors
-                ? `<select class="taw-flavor-select" aria-label="Select flavor for ${item.name}">
-                    ${item.flavors.map((fl) => `<option value="${fl}">${fl}</option>`).join("")}
-                  </select>`
-                : "";
-              card.innerHTML = `
-                ${photoHtml}
-                <div class="taw-dish-body">
-                  <div>
-                    <div class="taw-dish-top">
-                      <div class="taw-dish-name">${item.name}${inlineBadgeHtml}</div>
-                      <span class="taw-dish-price-tag">₱${item.price ?? 0}</span>
-                    </div>
-                    ${item.description ? `<p class="taw-dish-desc" style="margin-top:4px">${item.description}</p>` : ""}
-                  </div>
-                  ${flavorHtml}
-                  <div class="taw-dish-actions">
-                    <button type="button" class="taw-mini-add primary">+ Add · ₱${item.price ?? 0}</button>
-                  </div>
-                </div>
-              `;
-              const imgTarget = card.querySelector(".taw-dish-photo-wrap") ?? card;
-              const sel = card.querySelector("select");
-              card.querySelector<HTMLButtonElement>(".taw-mini-add")!.onclick = () => {
-                const chosen = sel ? sel.value : "";
-                addToCart(
-                  {
-                    key: `${cat.id}-${item.name}-${chosen}`,
-                    name: item.name,
-                    detail: chosen ? `${cat.name} · ${chosen}` : cat.name,
-                    price: item.price ?? 0,
-                    image: item.image || cat.image,
-                  },
-                  imgTarget
-                );
-              };
-            }
-
-            const photoWrap = card.querySelector<HTMLElement>(".taw-dish-photo-wrap");
-            if (photoWrap) {
-              photoWrap.onclick = () => {
-                const dIdx = cat.drillItems.findIndex(
-                  (d) => d.image === item.image || d.name.toLowerCase() === item.name.toLowerCase()
-                );
-                void enterDishMode(catIdx, Math.max(0, dIdx));
-                flavorsEl.scrollIntoView({ behavior: "smooth" });
-              };
-            }
-            grid.appendChild(card);
-          });
-
-          sub.appendChild(grid);
-          secsWrap.appendChild(sub);
-        });
-
-        block.appendChild(secsWrap);
-        catBlocksEl.appendChild(block);
-      });
-    };
-
-    const setMenuFilter = (catId: string, scrollToTopOfList = false) => {
-      activeFilter = catId;
-      filterBtns.forEach((f) => {
-        const isAct = f.id === catId;
-        f.el.classList.toggle("active", isAct);
-        if (isAct && scrollToTopOfList) {
-          f.el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-        }
-      });
-      renderMenuBoard();
-      if (scrollToTopOfList) {
-        requestAnimationFrame(() => scrollToMenuContent());
-      }
+    const setMenuFilter = (catId: string, scrollToBoard = false) => {
+      selectBentoCatBridgeRef.current(catId, scrollToBoard);
     };
 
     CATS.forEach((cat, i) => {
@@ -1470,23 +1193,6 @@ export function TakeAWokStrideMenu() {
       cardEls.push(card);
       pkEls.push(pk);
     });
-
-    const totalDishCount = CATS.reduce((s, c) => s + c.drillItems.length, 0);
-    const filterDefs = [
-      { id: "all", label: "All", count: totalDishCount },
-      ...CATS.map((c) => ({ id: c.id, label: c.shortLabel, count: c.drillItems.length })),
-    ];
-    filterDefs.forEach((f) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "taw-filter-btn" + (f.id === "all" ? " active" : "");
-      b.dataset.filter = f.id;
-      b.innerHTML = `<span>${f.label}</span><span class="taw-filter-count">${f.count}</span>`;
-      b.onclick = () => setMenuFilter(f.id, true);
-      filterBarEl.appendChild(b);
-      filterBtns.push({ id: f.id, el: b });
-    });
-    renderMenuBoard();
 
     // Custom 37-Dish Feast Builder (choose ANY specific dish across all 5 categories!)
     const feastTabBtns: HTMLButtonElement[] = [];
@@ -1630,15 +1336,13 @@ export function TakeAWokStrideMenu() {
           item.image,
           k === chosen.length - 1
             ? () => {
-                cart.push({
+                addToCart({
                   key: `feast-${Date.now()}`,
                   name: "TAW 3-Item Feast Bundle",
                   detail: names,
                   price: finalPrice,
                   image: chosen[0]!.image,
-                  qty: 1,
                 });
-                updateCartUI(true);
               }
             : null,
           k * 120
@@ -2669,11 +2373,15 @@ export function TakeAWokStrideMenu() {
       <canvas className="taw-gl" ref={glRef} aria-hidden="true" />
 
       {/* Desktop Floating Order Tray Pill */}
-      <button type="button" className="taw-tray-fab" ref={trayFabRef} aria-label="Open order tray">
+      <button
+        type="button"
+        className="taw-tray-fab"
+        ref={trayFabRef}
+        aria-label="Open order tray"
+        onClick={() => setTrayOpen(true)}
+      >
         <span>Tray</span>
-        <span className="taw-cart-badge" ref={fabBadgeRef}>
-          0
-        </span>
+        <span className="taw-cart-badge">{totalCartQty}</span>
       </button>
 
       {/* Mobile Floating Bottom Section Switcher + Tray Pill */}
@@ -2690,11 +2398,13 @@ export function TakeAWokStrideMenu() {
         <a href="#range" data-sec="range">
           Feast
         </a>
-        <button type="button" data-open-tray="1" aria-label="Open order tray">
-          Tray{" "}
-          <span className="taw-cart-badge" ref={dockBadgeRef}>
-            0
-          </span>
+        <button
+          type="button"
+          data-open-tray="1"
+          aria-label="Open order tray"
+          onClick={() => setTrayOpen(true)}
+        >
+          Tray <span className="taw-cart-badge">{totalCartQty}</span>
         </button>
       </nav>
 
@@ -2913,22 +2623,18 @@ export function TakeAWokStrideMenu() {
 
           <div className="taw-cards" ref={cardsRef} />
 
-          <div className="taw-menu-board" id="menuBoard">
+          <div className="taw-menu-board" id="menuBoard" ref={menuBoardRef}>
             <div className="taw-board-header">
               <h3 className="taw-board-title">COMPLETE TAKE A WOK MENU</h3>
-              <span className="taw-board-hint">SWITCH CATEGORIES ANYTIME BELOW ↓</span>
+              <span className="taw-board-hint">TAP A CATEGORY · ADD STRAIGHT TO TRAY ↓</span>
             </div>
 
-            <div className="taw-board-sticky-nav" id="boardStickyNav" ref={boardStickyNavRef}>
-              <div
-                className="taw-filter-bar"
-                ref={filterBarRef}
-                role="tablist"
-                aria-label="Filter menu by category"
-              />
-            </div>
-
-            <div className="taw-cat-blocks" ref={catBlocksRef} />
+            <TakeAWokBentoMenu
+              activeCategoryId={bentoCatId}
+              onSelectCategory={setBentoCatId}
+              cart={cart}
+              onAddToCart={handleAddToCart}
+            />
           </div>
         </div>
       </section>
@@ -2988,78 +2694,15 @@ export function TakeAWokStrideMenu() {
         </div>
       </section>
 
-      {/* Order Tray Drawer */}
-      <div className="taw-tray-backdrop" ref={trayBackdropRef} />
-      <aside className="taw-tray" ref={trayRef} aria-label="Order tray">
-        <div className="taw-tray-head">
-          <div>
-            <p
-              className="mono"
-              style={{
-                fontSize: "10.5px",
-                letterSpacing: "0.18em",
-                color: "#e8be66",
-                textTransform: "uppercase",
-              }}
-            >
-              TAKE A WOK · PREVIEW TRAY
-            </p>
-            <h3 className="serif" style={{ fontSize: "20px", color: "#fff4d8", marginTop: "2px" }}>
-              Your Selection
-            </h3>
-          </div>
-          <button
-            type="button"
-            ref={trayCloseRef}
-            aria-label="Close tray"
-            style={{
-              width: "36px",
-              height: "36px",
-              borderRadius: "999px",
-              border: "1px solid rgba(232,190,102,0.45)",
-              background: "transparent",
-              color: "#fff4d8",
-              fontSize: "18px",
-              cursor: "pointer",
-            }}
-          >
-            ×
-          </button>
-        </div>
-        <div className="taw-tray-list" ref={trayListRef} />
-        <div className="taw-tray-foot">
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "baseline",
-              marginBottom: "10px",
-            }}
-          >
-            <span
-              className="mono"
-              style={{
-                fontSize: "12px",
-                letterSpacing: "0.12em",
-                color: "rgba(246,232,206,0.75)",
-              }}
-            >
-              ESTIMATED TOTAL
-            </span>
-            <span
-              className="mono"
-              ref={trayTotalRef}
-              style={{ fontSize: "22px", fontWeight: 700, color: "#e8be66" }}
-            >
-              ₱0
-            </span>
-          </div>
-          <p style={{ fontSize: "12px", lineHeight: 1.5, color: "rgba(246,232,206,0.65)" }}>
-            Preview mode — live ordering &amp; checkout connect next once your friends &amp; family
-            feedback is reviewed.
-          </p>
-        </div>
-      </aside>
+      {/* Full-Screen Interactive Order Tray, Paper Receipt & Packing Theater */}
+      <TakeAWokOrderTray
+        open={trayOpen}
+        cart={cart}
+        onClose={() => setTrayOpen(false)}
+        onIncrement={handleIncrementCart}
+        onDecrement={handleDecrementCart}
+        onClearCart={handleClearCart}
+      />
     </div>
   );
 }
