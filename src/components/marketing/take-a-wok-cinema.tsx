@@ -67,8 +67,8 @@ export function TakeAWokCinema() {
     const rect = track.getBoundingClientRect();
     const maxTrackScroll = Math.max(1, track.offsetHeight - window.innerHeight);
     const trackAbsTop = window.scrollY + rect.top;
-    // Controls are visible while the sticky stage is active on screen
-    const inView = rect.bottom > window.innerHeight * 0.25 && rect.top <= window.innerHeight * 0.5;
+    // Controls are visible while the sticky stage is active on screen (fade out cleanly before #flavors enters)
+    const inView = rect.bottom > window.innerHeight * 0.55 && rect.top <= window.innerHeight * 0.5;
     return { rect, top: trackAbsTop, maxTrackScroll, inView };
   }, []);
 
@@ -371,17 +371,17 @@ export function TakeAWokCinema() {
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
           <a
-            href="#craft"
+            href="#flavors"
             className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#E8BE66] px-6 py-2.5 text-sm font-semibold text-[#080503] transition hover:bg-[#F4CE7C]"
           >
-            Explore the Craft
+            Explore the 3D Menu
             <ArrowDown className="h-4 w-4" aria-hidden="true" />
           </a>
           <a
-            href="#menu"
+            href="#menuBoard"
             className="inline-flex min-h-[44px] items-center rounded-full border border-[#E8BE66]/40 px-6 py-2.5 text-sm font-medium text-[#F7E3BA] transition hover:border-[#E8BE66] hover:bg-[#E8BE66]/10"
           >
-            View Menu
+            Full Menu
           </a>
         </div>
       </section>
@@ -437,11 +437,11 @@ export function TakeAWokCinema() {
         {/* Bottom-center post-finale continuation cue */}
         <a
           ref={exploreCueRef}
-          href="#craft"
+          href="#flavors"
           className="absolute bottom-20 left-1/2 z-30 inline-flex min-h-[44px] -translate-x-1/2 items-center gap-2 rounded-full border border-[#E8BE66]/45 bg-[#080503]/80 px-5 py-2 text-xs font-semibold tracking-[0.14em] whitespace-nowrap text-[#F7E3BA] uppercase backdrop-blur-md transition-opacity duration-500 hover:border-[#E8BE66] hover:bg-[#E8BE66]/15 sm:bottom-6"
           style={{ opacity: 0, pointerEvents: "none" }}
         >
-          Explore the Craft
+          Explore the 3D Menu
           <ArrowDown className="h-3.5 w-3.5 text-[#E8BE66]" aria-hidden="true" />
         </a>
 
@@ -492,7 +492,7 @@ export function TakeAWokCinema() {
           </span>
 
           <a
-            href="#craft"
+            href="#flavors"
             className="border-l border-[#E8BE66]/25 pl-2.5 text-[11px] font-medium whitespace-nowrap text-[#EED6A8]/80 transition hover:text-[#F7E3BA]"
           >
             Skip
