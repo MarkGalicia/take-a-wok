@@ -11,7 +11,7 @@ import {
   type TawDrillItem,
 } from "@/lib/menu/take-a-wok-menu-data";
 import type { TawCartEntry } from "@/lib/menu/take-a-wok-cart-types";
-import { TakeAWokBentoMenu } from "@/components/marketing/take-a-wok-bento-menu";
+import { TakeAWokMenuBoard } from "@/components/marketing/take-a-wok-menu-board";
 import { TakeAWokOrderTray } from "@/components/marketing/take-a-wok-order-tray";
 import "./take-a-wok-stride-menu.css";
 
@@ -644,7 +644,9 @@ export function TakeAWokStrideMenu() {
 
   const [cart, setCart] = React.useState<TawCartEntry[]>([]);
   const [trayOpen, setTrayOpen] = React.useState(false);
-  const [bentoCatId, setBentoCatId] = React.useState<string>(CATS[0]!.id);
+  const [menuFilter, setMenuFilterState] = React.useState<string>("all");
+
+  const inspectIn3DRef = React.useRef<(catIdx: number, dishIdx: number) => void>(() => {});
 
   const totalCartQty = React.useMemo(() => cart.reduce((s, it) => s + it.qty, 0), [cart]);
 
@@ -698,10 +700,8 @@ export function TakeAWokStrideMenu() {
   const addToCartBridgeRef = React.useRef(handleAddToCart);
   addToCartBridgeRef.current = handleAddToCart;
 
-  const selectBentoCatBridgeRef = React.useRef((catId: string, scrollToBoard = false) => {
-    if (catId !== "all") {
-      setBentoCatId(catId);
-    }
+  const selectMenuFilterBridgeRef = React.useRef((catId: string, scrollToBoard = false) => {
+    setMenuFilterState(catId);
     if (scrollToBoard) {
       const board = menuBoardRef.current;
       if (board) {
@@ -1132,7 +1132,7 @@ export function TakeAWokStrideMenu() {
     const pkEls: HTMLElement[] = [];
 
     const setMenuFilter = (catId: string, scrollToBoard = false) => {
-      selectBentoCatBridgeRef.current(catId, scrollToBoard);
+      selectMenuFilterBridgeRef.current(catId, scrollToBoard);
     };
 
     CATS.forEach((cat, i) => {
@@ -1736,6 +1736,11 @@ export function TakeAWokStrideMenu() {
           nextMod: mod(target, deck.length),
         };
       }
+    };
+
+    inspectIn3DRef.current = (catIdx: number, dishIdx: number) => {
+      void enterDishMode(catIdx, dishIdx);
+      flavorsEl.scrollIntoView({ behavior: "smooth" });
     };
 
     const enterCategoryMode = async (focusCatIdx = activeCatIdx) => {
@@ -2626,14 +2631,15 @@ export function TakeAWokStrideMenu() {
           <div className="taw-menu-board" id="menuBoard" ref={menuBoardRef}>
             <div className="taw-board-header">
               <h3 className="taw-board-title">COMPLETE TAKE A WOK MENU</h3>
-              <span className="taw-board-hint">TAP A CATEGORY · ADD STRAIGHT TO TRAY ↓</span>
+              <span className="taw-board-hint">SWITCH CATEGORIES ANYTIME BELOW ↓</span>
             </div>
 
-            <TakeAWokBentoMenu
-              activeCategoryId={bentoCatId}
-              onSelectCategory={setBentoCatId}
+            <TakeAWokMenuBoard
+              activeFilter={menuFilter}
+              onSelectFilter={(filterId) => setMenuFilterState(filterId)}
               cart={cart}
               onAddToCart={handleAddToCart}
+              onInspectIn3D={(catIdx, dishIdx) => inspectIn3DRef.current(catIdx, dishIdx)}
             />
           </div>
         </div>
