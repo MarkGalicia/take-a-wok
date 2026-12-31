@@ -1,0 +1,633 @@
+/* ================================================================
+   TAKE A WOK — EDITORIAL BENTO MENU (Video 1 Reference)
+   Dynamic category color stage, asymmetric editorial bento grid,
+   3D perspective card-swing transitions, hover food lift, and
+   live quantity badges synced with the Order Tray.
+================================================================ */
+
+.taw-bento-shell {
+  position: relative;
+  border-radius: 28px;
+  padding: clamp(22px, 3vw, 38px);
+  background: var(--bento-bg, #9e1d17);
+  border: 1px solid rgba(255, 244, 216, 0.16);
+  box-shadow: 0 32px 72px rgba(0, 0, 0, 0.56);
+  overflow: hidden;
+  transition: background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  color: #16100b;
+}
+
+/* Soft ambient botanical / wok-flame shadow wash behind cards */
+.taw-bento-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 12% 14%, rgba(255, 232, 174, 0.18), transparent 44%),
+    radial-gradient(circle at 86% 84%, rgba(0, 0, 0, 0.34), transparent 52%),
+    radial-gradient(circle at 52% 48%, rgba(255, 255, 255, 0.05), transparent 60%);
+}
+
+.taw-bento-inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* Top Category Navigation Bar */
+.taw-bento-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: clamp(18px, 2.4vw, 28px);
+}
+
+.taw-bento-tabs {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.2vw, 28px);
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 2px;
+}
+
+.taw-bento-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.taw-bento-tab {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 4px 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: rgba(255, 248, 234, 0.48);
+  font-family: var(--taw-font-serif, Georgia, serif);
+  font-weight: 800;
+  font-size: clamp(22px, 3vw, 36px);
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  transition:
+    color 0.28s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.taw-bento-tab:hover {
+  color: rgba(255, 248, 234, 0.82);
+}
+
+.taw-bento-tab.active {
+  color: #fffaf0;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
+}
+
+.taw-bento-tab-icon {
+  width: clamp(32px, 3.6vw, 44px);
+  height: clamp(32px, 3.6vw, 44px);
+  border-radius: 12px;
+  object-fit: cover;
+  border: 2px solid rgba(255, 250, 240, 0.85);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  animation: tawBentoIconPop 0.42s cubic-bezier(0.22, 1.32, 0.36, 1) both;
+}
+
+@keyframes tawBentoIconPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.45) rotate(-18deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-4deg);
+  }
+}
+
+.taw-bento-prompt {
+  max-width: 240px;
+  text-align: right;
+  font-size: 12.5px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: rgba(255, 248, 234, 0.88);
+}
+
+/* 3D Perspective Stage for Category Swing Transitions */
+.taw-bento-stage {
+  perspective: 1400px;
+  transform-style: preserve-3d;
+}
+
+.taw-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(215px, auto);
+  gap: clamp(12px, 1.4vw, 18px);
+}
+
+/* Card Entrance & Exit 3D Swing Keyframes (matching Video 1 @ 00:01.875 - 00:02.250) */
+.taw-bento-card {
+  position: relative;
+  border-radius: 22px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  overflow: hidden;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.26);
+  transform-origin: left center;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.32s ease;
+  animation: tawBentoSwingIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--card-idx, 0) * 42ms);
+}
+
+.taw-bento-stage.exiting .taw-bento-card {
+  animation: tawBentoSwingOut 0.22s cubic-bezier(0.55, 0, 0.85, 0.45) both;
+  animation-delay: calc(var(--card-idx, 0) * 24ms);
+}
+
+@keyframes tawBentoSwingOut {
+  0% {
+    opacity: 1;
+    transform: perspective(1200px) rotateY(0deg) translateX(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1200px) rotateY(-68deg) translateX(-34px) scale(0.88);
+  }
+}
+
+@keyframes tawBentoSwingIn {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) rotateY(64deg) translateX(34px) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) rotateY(0deg) translateX(0) scale(1);
+  }
+}
+
+.taw-bento-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.36);
+}
+
+/* Editorial Card Surface Palette */
+.taw-bento-card.tone-cream {
+  background: #fffaf1;
+  color: #1c120b;
+}
+
+.taw-bento-card.tone-parchment {
+  background: #f5e2c4;
+  color: #1c120b;
+}
+
+.taw-bento-card.tone-gold {
+  background: #f3c64e;
+  color: #1c120b;
+}
+
+.taw-bento-card.tone-crimson {
+  background: #c11e18;
+  color: #fffaf0;
+}
+
+.taw-bento-card.tone-espresso {
+  background: #170f0b;
+  color: #fff7e6;
+  border: 1px solid rgba(232, 190, 102, 0.24);
+}
+
+/* Asymmetric Bento Spans (Desktop) */
+.taw-bento-card.span-hero-left {
+  grid-column: 1 / 2;
+  grid-row: 1 / 3;
+  padding: 20px;
+}
+
+.taw-bento-card.span-hero-right {
+  grid-column: 4 / 5;
+  grid-row: 1 / 3;
+  padding: 20px;
+}
+
+.taw-bento-card.span-wide {
+  grid-column: span 2;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.taw-bento-card.span-wide .taw-bento-media {
+  order: 2;
+  flex: 0 0 48%;
+  height: auto;
+  min-height: 172px;
+}
+
+.taw-bento-card.span-wide .taw-bento-content {
+  order: 1;
+  flex: 1 1 52%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Dish Photo & Hover Lift */
+.taw-bento-media {
+  position: relative;
+  width: 100%;
+  height: 136px;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.taw-bento-card.span-hero-left .taw-bento-media,
+.taw-bento-card.span-hero-right .taw-bento-media {
+  height: 248px;
+}
+
+.taw-bento-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.taw-bento-card:hover .taw-bento-img {
+  transform: scale(1.09) translateY(-4px) rotate(-1.2deg);
+}
+
+/* Text & Badge Hierarchy */
+.taw-bento-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.taw-bento-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.taw-bento-name {
+  font-family: var(--taw-font-sans, system-ui, sans-serif);
+  font-weight: 900;
+  font-size: clamp(16px, 1.45vw, 20px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+}
+
+.taw-bento-card.span-hero-left .taw-bento-name,
+.taw-bento-card.span-hero-right .taw-bento-name,
+.taw-bento-card.span-wide .taw-bento-name {
+  font-size: clamp(20px, 1.9vw, 26px);
+}
+
+.taw-bento-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--taw-font-mono, monospace);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: rgba(193, 30, 24, 0.14);
+  color: #a81914;
+}
+
+.taw-bento-card.tone-crimson .taw-bento-badge,
+.taw-bento-card.tone-espresso .taw-bento-badge {
+  background: rgba(243, 198, 78, 0.22);
+  color: #fde49b;
+}
+
+.taw-bento-desc {
+  font-size: 12.5px;
+  line-height: 1.42;
+  opacity: 0.78;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Variant / Pack / Flavor Quick Pills */
+.taw-bento-variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.taw-bento-vpill {
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  opacity: 0.62;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-family: var(--taw-font-mono, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.taw-bento-vpill:hover {
+  opacity: 0.92;
+}
+
+.taw-bento-vpill.active {
+  opacity: 1;
+  background: #1c120b;
+  border-color: #1c120b;
+  color: #fffaf0;
+}
+
+.taw-bento-card.tone-crimson .taw-bento-vpill.active,
+.taw-bento-card.tone-espresso .taw-bento-vpill.active {
+  background: #f3c64e;
+  border-color: #f3c64e;
+  color: #16100b;
+}
+
+/* Footer: Bold Price + Circular Add / Quantity Button */
+.taw-bento-foot {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.taw-bento-price-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.taw-bento-price {
+  font-family: var(--taw-font-sans, system-ui, sans-serif);
+  font-weight: 900;
+  font-size: clamp(18px, 1.7vw, 24px);
+  letter-spacing: -0.02em;
+}
+
+.taw-bento-subprice {
+  font-family: var(--taw-font-mono, monospace);
+  font-size: 10.5px;
+  opacity: 0.62;
+}
+
+.taw-bento-add-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: none;
+  background: #c11e18;
+  color: #fffaf0;
+  font-family: var(--taw-font-sans, system-ui, sans-serif);
+  font-size: 22px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.24);
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1.4, 0.36, 1),
+    background-color 0.2s ease;
+}
+
+.taw-bento-add-btn:hover {
+  transform: scale(1.1);
+}
+
+.taw-bento-add-btn:active {
+  transform: scale(0.94);
+}
+
+.taw-bento-card.tone-crimson .taw-bento-add-btn {
+  background: #fffaf0;
+  color: #b91c18;
+}
+
+.taw-bento-card.tone-espresso .taw-bento-add-btn {
+  background: #f3c64e;
+  color: #16100b;
+}
+
+.taw-bento-add-btn.has-qty {
+  font-size: 15px;
+  font-family: var(--taw-font-mono, monospace);
+  background: #16100b;
+  color: #f3c64e;
+  animation: tawBentoQtyPop 0.32s cubic-bezier(0.22, 1.45, 0.36, 1);
+}
+
+.taw-bento-card.tone-espresso .taw-bento-add-btn.has-qty {
+  background: #f3c64e;
+  color: #16100b;
+}
+
+@keyframes tawBentoQtyPop {
+  0% {
+    transform: scale(0.75);
+  }
+  55% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Add-Ons & Extras Compact Strip */
+.taw-bento-addons {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(12, 8, 5, 0.36);
+  border: 1px solid rgba(255, 248, 234, 0.16);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.taw-bento-addons-label {
+  font-family: var(--taw-font-mono, monospace);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fde49b;
+  margin-right: 6px;
+}
+
+.taw-bento-addon-pill {
+  border: 1px solid rgba(255, 248, 234, 0.28);
+  background: rgba(255, 250, 240, 0.1);
+  color: #fffaf0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.taw-bento-addon-pill:hover {
+  background: #fffaf0;
+  color: #16100b;
+  border-color: #fffaf0;
+}
+
+.taw-bento-addon-price {
+  font-family: var(--taw-font-mono, monospace);
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+/* Responsive Tablet (< 1040px) */
+@media (max-width: 1039px) {
+  .taw-bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+  }
+  .taw-bento-card.span-hero-left,
+  .taw-bento-card.span-hero-right,
+  .taw-bento-card.span-wide {
+    grid-column: span 2;
+    grid-row: auto;
+    flex-direction: row;
+    align-items: stretch;
+  }
+  .taw-bento-card.span-hero-left .taw-bento-media,
+  .taw-bento-card.span-hero-right .taw-bento-media,
+  .taw-bento-card.span-wide .taw-bento-media {
+    flex: 0 0 46%;
+    height: 196px;
+  }
+}
+
+/* Responsive Phone (< 640px) — Zero Clipping, Zero Overlap */
+@media (max-width: 639px) {
+  .taw-bento-shell {
+    border-radius: 20px;
+    padding: 16px 12px 18px;
+  }
+  .taw-bento-header {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .taw-bento-prompt {
+    text-align: left;
+    max-width: none;
+    font-size: 11.5px;
+  }
+  .taw-bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .taw-bento-card {
+    border-radius: 16px;
+    padding: 11px;
+    gap: 7px;
+  }
+  .taw-bento-card.span-hero-left,
+  .taw-bento-card.span-hero-right,
+  .taw-bento-card.span-wide {
+    grid-column: span 2;
+    flex-direction: column;
+    padding: 14px;
+  }
+  .taw-bento-card.span-wide .taw-bento-media {
+    order: 0;
+    flex: none;
+    width: 100%;
+    height: 156px;
+    min-height: 0;
+  }
+  .taw-bento-card.span-hero-left .taw-bento-media,
+  .taw-bento-card.span-hero-right .taw-bento-media {
+    flex: none;
+    width: 100%;
+    height: 176px;
+  }
+  .taw-bento-media {
+    height: 112px;
+    border-radius: 12px;
+  }
+  .taw-bento-name {
+    font-size: 14px;
+  }
+  .taw-bento-card.span-hero-left .taw-bento-name,
+  .taw-bento-card.span-hero-right .taw-bento-name,
+  .taw-bento-card.span-wide .taw-bento-name {
+    font-size: 18px;
+  }
+  .taw-bento-desc {
+    font-size: 11px;
+    -webkit-line-clamp: 2;
+  }
+  .taw-bento-price {
+    font-size: 16px;
+  }
+  .taw-bento-add-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 19px;
+  }
+  .taw-bento-add-btn.has-qty {
+    font-size: 13px;
+  }
+  .taw-bento-addons {
+    padding: 11px 12px;
+    gap: 6px;
+  }
+  .taw-bento-addon-pill {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .taw-bento-card,
+  .taw-bento-stage.exiting .taw-bento-card,
+  .taw-bento-tab-icon,
+  .taw-bento-add-btn.has-qty {
+    animation: none !important;
+  }
+}
