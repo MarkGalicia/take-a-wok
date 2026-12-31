@@ -192,9 +192,18 @@
   position: relative;
   height: 100svh;
   min-height: 580px;
-  overflow: hidden;
   background: var(--taw-obsidian);
   border-top: 1px solid rgba(232, 190, 102, 0.16);
+}
+
+.taw-flavors-pin {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.taw-hero-mobile-hint {
+  display: none;
 }
 
 .taw-cat-strip {
@@ -1168,24 +1177,26 @@
   transform: scale(1.04);
 }
 
-.taw-dish-photo-badge {
-  position: absolute;
-  top: 8px;
-  left: 8px;
+.taw-dish-inline-badge {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 6px;
   font-family: var(--taw-font-mono);
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 3px 8px;
+  padding: 2px 6px;
   border-radius: 999px;
-  background: rgba(9, 6, 4, 0.88);
-  border: 1px solid rgba(232, 190, 102, 0.65);
+  background: rgba(232, 190, 102, 0.16);
+  border: 1px solid rgba(232, 190, 102, 0.55);
   color: var(--taw-gold-bright);
+  white-space: nowrap;
 }
 
-.taw-dish-photo-badge.new {
-  border-color: rgba(242, 104, 88, 0.85);
+.taw-dish-inline-badge.new {
+  background: rgba(212, 72, 54, 0.22);
+  border-color: rgba(242, 104, 88, 0.8);
   color: #ffd7d2;
 }
 
@@ -1308,6 +1319,11 @@
   align-items: center;
 }
 
+.taw-range-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .taw-range-head {
   font-family: var(--taw-font-serif);
   font-weight: 700;
@@ -1337,11 +1353,95 @@
   color: var(--taw-ink-soft);
 }
 
+.taw-feast-tabs {
+  margin-top: 18px;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+
+.taw-feast-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.taw-feast-tab {
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 190, 102, 0.28);
+  background: rgba(16, 11, 8, 0.92);
+  color: rgba(255, 244, 216, 0.82);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.taw-feast-tab:hover {
+  border-color: var(--taw-gold);
+  color: #ffffff;
+}
+
+.taw-feast-tab.active {
+  background: var(--taw-gold);
+  border-color: var(--taw-gold);
+  color: #090604;
+  font-weight: 700;
+}
+
 .taw-thumbs {
-  margin-top: 24px;
+  margin-top: 14px;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 8px 4px 8px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(232, 190, 102, 0.35) transparent;
+}
+
+.taw-feast-actions {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.taw-feast-clear {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 190, 102, 0.38);
+  background: transparent;
+  color: var(--taw-gold-bright);
+  font-family: var(--taw-font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.taw-feast-clear:hover {
+  border-color: var(--taw-gold);
+  background: rgba(232, 190, 102, 0.14);
 }
 
 .taw-thumb {
@@ -1392,8 +1492,10 @@
 
 .taw-thumb-count {
   position: absolute;
-  top: -5px;
-  right: -3px;
+  top: 6px;
+  right: 6px;
+  z-index: 3;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
   width: 22px;
   height: 22px;
   border-radius: 999px;
@@ -1419,7 +1521,6 @@
 }
 
 .taw-buy-btn {
-  margin-top: 24px;
   min-height: 48px;
   padding: 0 24px;
   border-radius: 999px;
@@ -1475,7 +1576,7 @@
 
 .taw-slot {
   position: absolute;
-  width: 31%;
+  width: 29%;
   aspect-ratio: 1 / 1.42;
   transform: translate(-50%, -50%);
   display: grid;
@@ -1484,18 +1585,19 @@
 
 .taw-slot[data-slot="0"] {
   left: 50%;
-  top: 32%;
+  top: 23%;
 }
 .taw-slot[data-slot="1"] {
-  left: 31%;
-  top: 66%;
+  left: 26%;
+  top: 73%;
 }
 .taw-slot[data-slot="2"] {
-  left: 69%;
-  top: 66%;
+  left: 74%;
+  top: 73%;
 }
 
 .taw-slot-card {
+  position: relative;
   width: 100%;
   height: 100%;
   border-radius: 15px;
@@ -1510,6 +1612,37 @@
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.taw-slot-caption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 18px 6px 6px;
+  background: linear-gradient(180deg, transparent 0%, rgba(6, 4, 3, 0.92) 60%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1px;
+}
+
+.taw-slot-cap-name {
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--taw-gold-bright);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.taw-slot-cap-price {
+  font-family: var(--taw-font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--taw-gold);
 }
 
 .taw-slot-x {
@@ -1719,6 +1852,27 @@
     padding: 0 12px;
     font-size: 10.5px;
   }
+  /* STEP 02 ON MOBILE: Collapse duplicate bottom text box so the FULL FLOATING
+     3D Details & Ingredients Card expands to fill ~72% of the phone screen! */
+  .taw-in-stage[data-step="1"] .taw-in-left-panel {
+    padding: 8px 10px;
+    border-radius: 999px;
+    gap: 0;
+  }
+  .taw-in-stage[data-step="1"] .taw-in-meta-row,
+  .taw-in-stage[data-step="1"] .taw-in-head,
+  .taw-in-stage[data-step="1"] .taw-in-desc,
+  .taw-in-stage[data-step="1"] .taw-in-ing-box {
+    display: none;
+  }
+  .taw-in-stage[data-step="1"] .taw-in-left-actions {
+    margin-top: 0;
+  }
+  /* Sleeker bottom panels on Steps 01 & 03 too so the 3D card stays hero-sized */
+  .taw-in-stage[data-step="0"] .taw-in-desc,
+  .taw-in-stage[data-step="2"] .taw-in-desc {
+    -webkit-line-clamp: 1;
+  }
   .taw-range-grid {
     grid-template-columns: 1fr;
     gap: 28px;
@@ -1781,6 +1935,27 @@
   .taw-mobile-dock a.active {
     background: var(--taw-gold);
     color: #090604;
+  }
+  /* Gentle sticky dwell runway inside Showcase on phones so fast scrolling doesn't fly past it */
+  .taw-flavors {
+    height: 160svh;
+    min-height: 920px;
+  }
+  .taw-flavors-pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 580px;
+    overflow: hidden;
+  }
+  .taw-hero-mobile-hint {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--taw-font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    color: rgba(232, 190, 102, 0.78);
+    text-transform: uppercase;
   }
   .taw-cat-strip {
     top: 58px;
@@ -1937,16 +2112,24 @@
     padding: 52px var(--taw-shop-pad-x) 84px;
   }
   .taw-thumbs {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 7px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    max-height: 290px;
   }
   .taw-thumb-name {
     font-size: 9.5px;
+  }
+  .taw-feast-actions {
+    flex-direction: column;
+    align-items: stretch;
   }
   .taw-buy-btn {
     width: 100%;
     justify-content: center;
     font-size: 13px;
+  }
+  .taw-feast-clear {
+    width: 100%;
   }
 }
 
@@ -1973,11 +2156,10 @@
     min-height: 116px;
     align-self: stretch;
   }
-  .taw-dish-photo-badge {
-    top: 6px;
-    left: 6px;
-    font-size: 8.5px;
-    padding: 2px 6px;
+  .taw-dish-inline-badge {
+    font-size: 8px;
+    padding: 1.5px 5px;
+    margin-left: 4px;
   }
   .taw-dish-body {
     padding: 10px 11px;

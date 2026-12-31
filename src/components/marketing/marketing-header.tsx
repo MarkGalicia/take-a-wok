@@ -10,7 +10,7 @@ export interface MarketingHeaderProps {
 export function MarketingHeader({ isAuthenticated = false }: MarketingHeaderProps) {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-[#E8BE66]/15 bg-[#060403]/95 text-[#F7E3BA]">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-6 lg:gap-8">
           <BrandLogo variant="cinema" />
           <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
@@ -26,11 +26,11 @@ export function MarketingHeader({ isAuthenticated = false }: MarketingHeaderProp
           </nav>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {isAuthenticated ? (
             <Link
               href={ROUTES.dashboard}
-              className="inline-flex min-h-[38px] items-center rounded-full bg-[#E8BE66] px-4 text-xs font-semibold tracking-[0.06em] whitespace-nowrap text-[#080503] transition hover:bg-[#F5D383]"
+              className="inline-flex min-h-[34px] items-center rounded-full bg-[#E8BE66] px-3 text-[11px] font-semibold tracking-[0.05em] whitespace-nowrap text-[#080503] transition hover:bg-[#F5D383] sm:min-h-[38px] sm:px-4 sm:text-xs"
             >
               Dashboard
             </Link>
@@ -38,13 +38,13 @@ export function MarketingHeader({ isAuthenticated = false }: MarketingHeaderProp
             <>
               <Link
                 href={ROUTES.login}
-                className="inline-flex min-h-[38px] items-center rounded-full px-3 text-xs font-medium whitespace-nowrap text-[#EED6A8]/85 transition hover:bg-[#E8BE66]/10 hover:text-[#FCF0CC] sm:px-4"
+                className="inline-flex min-h-[34px] items-center rounded-full px-2.5 text-[11px] font-medium whitespace-nowrap text-[#EED6A8]/85 transition hover:bg-[#E8BE66]/10 hover:text-[#FCF0CC] sm:min-h-[38px] sm:px-4 sm:text-xs"
               >
                 Sign in
               </Link>
               <Link
                 href={ROUTES.signUp}
-                className="inline-flex min-h-[38px] items-center rounded-full bg-[#E8BE66] px-4 text-xs font-semibold tracking-[0.04em] whitespace-nowrap text-[#080503] transition hover:bg-[#F5D383]"
+                className="inline-flex min-h-[34px] items-center rounded-full bg-[#E8BE66] px-3 text-[11px] font-semibold tracking-[0.03em] whitespace-nowrap text-[#080503] transition hover:bg-[#F5D383] sm:min-h-[38px] sm:px-4 sm:text-xs"
               >
                 Order Access
               </Link>

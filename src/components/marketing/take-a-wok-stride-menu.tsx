@@ -75,6 +75,16 @@ interface SlideTween {
   nextMod: number;
 }
 
+interface FeastDishPick {
+  id: string;
+  name: string;
+  price: number;
+  image: string;
+  catName: string;
+  accent: string;
+  glowRgb: string;
+}
+
 interface FlipTween {
   from: number;
   to: number;
@@ -230,7 +240,7 @@ function buildDishDeck(catIdx: number): DeckItem[] {
       name: dish.name,
       num: String(idx + 1).padStart(2, "0"),
       cardLabel: dish.name,
-      cardSub: `${priceStr}${dish.badge ? ` · ${dish.badge.toUpperCase()}` : ""}`,
+      cardSub: priceStr,
       subtitle: dish.description || dish.subtitle,
       priceLabel: priceStr,
       ingredients: dish.ingredients || cat.ingredients,
@@ -257,46 +267,101 @@ function buildFrontTexture(item: DeckItem, img: HTMLImageElement) {
   c.height = H;
   const ctx = c.getContext("2d")!;
 
+  // 3-zone frameless obsidian card:
+  //   Top header strip (10..80) -> Category label + pill badge (NEVER touches photo!)
+  //   Center food photo (80..H-152) -> 100% UNOBSTRUCTED dish photography
+  //   Bottom caption band (H-152..H-10) -> Clean dish name + price only
+  const headerH = 82;
+  const footerH = 152;
+  const photoTop = headerH;
+  const photoH = H - headerH - footerH;
+
   ctx.clearRect(0, 0, W, H);
   ctx.save();
   roundedRectPath(ctx, 8, 8, W - 16, H - 16, 42);
   ctx.clip();
 
-  const s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+  // Solid obsidian base for top & bottom bands
+  ctx.fillStyle = "#0A0705";
+  ctx.fillRect(0, 0, W, H);
+
+  // Center food photo zone — zero badges or text over the burger/food!
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, photoTop, W, photoH);
+  ctx.clip();
+  const s = Math.max(W / img.naturalWidth, photoH / img.naturalHeight);
   const dw = img.naturalWidth * s;
   const dh = img.naturalHeight * s;
-  ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  ctx.drawImage(img, (W - dw) / 2, photoTop + (photoH - dh) / 2, dw, dh);
+  // Subtle edge vignette only at very top & bottom seam (never obscures food)
+  const topFade = ctx.createLinearGradient(0, photoTop, 0, photoTop + 28);
+  topFade.addColorStop(0, "rgba(10,7,5,0.65)");
+  topFade.addColorStop(1, "rgba(10,7,5,0)");
+  ctx.fillStyle = topFade;
+  ctx.fillRect(0, photoTop, W, 28);
+  const botFade = ctx.createLinearGradient(0, photoTop + photoH - 36, 0, photoTop + photoH);
+  botFade.addColorStop(0, "rgba(10,7,5,0)");
+  botFade.addColorStop(1, "rgba(10,7,5,0.75)");
+  ctx.fillStyle = botFade;
+  ctx.fillRect(0, photoTop + photoH - 36, W, 36);
+  ctx.restore();
 
-  const botGrad = ctx.createLinearGradient(0, H * 0.56, 0, H);
-  botGrad.addColorStop(0, "rgba(6,4,3,0)");
-  botGrad.addColorStop(0.55, "rgba(6,4,3,0.78)");
-  botGrad.addColorStop(1, "rgba(6,4,3,0.97)");
-  ctx.fillStyle = botGrad;
-  ctx.fillRect(0, H * 0.54, W, H * 0.46);
+  // Gold hairline dividers framing the food window cleanly
+  ctx.strokeStyle = "rgba(232, 190, 102, 0.32)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(26, photoTop);
+  ctx.lineTo(W - 26, photoTop);
+  ctx.moveTo(26, photoTop + photoH);
+  ctx.lineTo(W - 26, photoTop + photoH);
+  ctx.stroke();
 
-  const topGrad = ctx.createLinearGradient(0, 0, 0, H * 0.2);
-  topGrad.addColorStop(0, "rgba(6,4,3,0.72)");
-  topGrad.addColorStop(1, "rgba(6,4,3,0)");
-  ctx.fillStyle = topGrad;
-  ctx.fillRect(0, 0, W, H * 0.22);
+  // Top Header Strip: category label + optional badge cleanly separated
+  const badgeText = item.dish?.badge ? item.dish.badge.toUpperCase() : "";
+  const catText = item.kind === "dish" ? item.cat.name : "TAKE A WOK";
+  if (badgeText) {
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#E8BE66";
+    ctx.font = '700 20px Georgia, "Times New Roman", serif';
+    ctx.fillText(catText, 38, 52);
 
+    const isNew = badgeText.includes("NEW");
+    ctx.font = "800 18px ui-monospace, Consolas, monospace";
+    const label = isNew ? badgeText : `★ ${badgeText}`;
+    const bw = ctx.measureText(label).width + 32;
+    const bx = W - 36 - bw;
+    const by = 22;
+    roundedRectPath(ctx, bx, by, bw, 38, 19);
+    ctx.fillStyle = isNew ? "#2A110E" : "#140E08";
+    ctx.fill();
+    ctx.strokeStyle = isNew ? "#F27868" : "#E8BE66";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.fillStyle = isNew ? "#FFDAD5" : "#F7CE72";
+    ctx.fillText(label, bx + bw / 2, by + 25);
+  } else {
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#E8BE66";
+    ctx.font = '700 21px Georgia, "Times New Roman", serif';
+    ctx.fillText(catText, W / 2, 52);
+  }
+
+  // Bottom Caption Band: crisp dish name + clean price only
   ctx.textAlign = "center";
-  ctx.fillStyle = "#E8BE66";
-  ctx.font = '700 22px Georgia, "Times New Roman", serif';
-  ctx.fillText(item.kind === "dish" ? item.cat.name : "TAKE A WOK", W / 2, 62);
-
-  let fontSize = 44;
+  let fontSize = 40;
   ctx.font = `800 ${fontSize}px "Segoe UI", system-ui, sans-serif`;
-  while (ctx.measureText(item.cardLabel).width > W - 96 && fontSize > 26) {
+  while (ctx.measureText(item.cardLabel).width > W - 88 && fontSize > 24) {
     fontSize -= 2;
     ctx.font = `800 ${fontSize}px "Segoe UI", system-ui, sans-serif`;
   }
   ctx.fillStyle = "#FFF4D8";
-  ctx.fillText(item.cardLabel, W / 2, H - 96);
+  ctx.fillText(item.cardLabel, W / 2, H - 84);
 
   ctx.fillStyle = "#F2C767";
   ctx.font = "700 23px ui-monospace, Consolas, monospace";
-  ctx.fillText(item.cardSub, W / 2, H - 52);
+  ctx.fillText(item.cardSub, W / 2, H - 38);
 
   ctx.restore();
 
@@ -382,12 +447,12 @@ function buildBackTexture(item: DeckItem) {
     const y = py + 104 + idx * rowGap;
     ctx.textAlign = "left";
     ctx.fillStyle = "#FFF4D8";
-    ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
+    ctx.font = '700 26px "Segoe UI", system-ui, sans-serif';
     ctx.fillText(r.label, px + 28, y);
 
     ctx.textAlign = "right";
     ctx.fillStyle = "#F2C767";
-    ctx.font = "700 23px ui-monospace, Consolas, monospace";
+    ctx.font = "700 25px ui-monospace, Consolas, monospace";
     ctx.fillText(r.value, px + pw - 28, y);
 
     if (idx < rows.length - 1) {
@@ -403,31 +468,31 @@ function buildBackTexture(item: DeckItem) {
   let nextY = py + ph + 20;
   const ingredients = item.ingredients || [];
   if (ingredients.length && nextY + 170 < H - 230) {
-    const ih = 148;
+    const ih = 158;
     roundedRectPath(ctx, px, nextY, pw, ih, 20);
-    ctx.fillStyle = "rgba(18, 12, 8, 0.9)";
+    ctx.fillStyle = "rgba(18, 12, 8, 0.94)";
     ctx.fill();
-    ctx.strokeStyle = "rgba(232, 190, 102, 0.34)";
+    ctx.strokeStyle = "rgba(232, 190, 102, 0.38)";
     ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.textAlign = "left";
     ctx.fillStyle = "#E8BE66";
-    ctx.font = "700 18px ui-monospace, Consolas, monospace";
+    ctx.font = "700 19px ui-monospace, Consolas, monospace";
     ctx.fillText("SIGNATURE INGREDIENTS", px + 28, nextY + 38);
 
     ctx.fillStyle = "#FFF4D8";
-    ctx.font = '500 21px "Segoe UI", system-ui, sans-serif';
+    ctx.font = '600 22px "Segoe UI", system-ui, sans-serif';
     const ingLine = ingredients.join("  •  ");
     const words = ingLine.split(" ");
     let line = "";
-    let ly = nextY + 78;
+    let ly = nextY + 80;
     for (const w of words) {
       const test = line ? `${line} ${w}` : w;
       if (ctx.measureText(test).width > pw - 56) {
         ctx.fillText(line, px + 28, ly);
         line = w;
-        ly += 30;
+        ly += 33;
       } else {
         line = test;
       }
@@ -438,28 +503,28 @@ function buildBackTexture(item: DeckItem) {
 
   const ch = Math.max(150, H - nextY - 84);
   roundedRectPath(ctx, px, nextY, pw, ch, 22);
-  ctx.fillStyle = "rgba(232, 190, 102, 0.14)";
+  ctx.fillStyle = "rgba(232, 190, 102, 0.16)";
   ctx.fill();
-  ctx.strokeStyle = "rgba(232, 190, 102, 0.52)";
+  ctx.strokeStyle = "rgba(232, 190, 102, 0.58)";
   ctx.lineWidth = 2;
   ctx.stroke();
 
   ctx.textAlign = "center";
   ctx.fillStyle = "#FFF4D8";
-  ctx.font = "700 23px ui-monospace, Consolas, monospace";
+  ctx.font = "700 24px ui-monospace, Consolas, monospace";
   ctx.fillText(item.backCard.comboTitle, W / 2, nextY + 46);
 
-  ctx.fillStyle = "rgba(255, 244, 216, 0.9)";
-  ctx.font = '500 20px "Segoe UI", system-ui, sans-serif';
+  ctx.fillStyle = "rgba(255, 244, 216, 0.94)";
+  ctx.font = '500 22px "Segoe UI", system-ui, sans-serif';
   const words = item.backCard.comboNote.split(" ");
   let line = "";
-  let ly = nextY + 86;
+  let ly = nextY + 88;
   for (const w of words) {
     const test = line ? `${line} ${w}` : w;
     if (ctx.measureText(test).width > pw - 58) {
       ctx.fillText(line, W / 2, ly);
       line = w;
-      ly += 28;
+      ly += 31;
     } else {
       line = test;
     }
@@ -533,6 +598,7 @@ export function TakeAWokStrideMenu() {
   const ambientRef = React.useRef<HTMLCanvasElement | null>(null);
   const glRef = React.useRef<HTMLCanvasElement | null>(null);
   const flavorsRef = React.useRef<HTMLElement | null>(null);
+  const flavorsPinRef = React.useRef<HTMLDivElement | null>(null);
   const heroBgBaseRef = React.useRef<HTMLDivElement | null>(null);
   const heroBgRevealRef = React.useRef<HTMLDivElement | null>(null);
   const insideBgBaseRef = React.useRef<HTMLDivElement | null>(null);
@@ -570,10 +636,12 @@ export function TakeAWokStrideMenu() {
   const filterBarRef = React.useRef<HTMLDivElement | null>(null);
   const catBlocksRef = React.useRef<HTMLDivElement | null>(null);
   const rangeRef = React.useRef<HTMLElement | null>(null);
+  const feastTabsRef = React.useRef<HTMLDivElement | null>(null);
   const thumbsRef = React.useRef<HTMLDivElement | null>(null);
   const buyBtnRef = React.useRef<HTMLButtonElement | null>(null);
   const buyLabelRef = React.useRef<HTMLSpanElement | null>(null);
   const buyPriceRef = React.useRef<HTMLSpanElement | null>(null);
+  const feastClearBtnRef = React.useRef<HTMLButtonElement | null>(null);
   const trayFabRef = React.useRef<HTMLButtonElement | null>(null);
   const mobileDockRef = React.useRef<HTMLElement | null>(null);
   const trayBackdropRef = React.useRef<HTMLDivElement | null>(null);
@@ -592,6 +660,7 @@ export function TakeAWokStrideMenu() {
     const ambientCanvas = ambientRef.current;
     const glCanvas = glRef.current;
     const flavorsEl = flavorsRef.current;
+    const flavorsPinEl = flavorsPinRef.current;
     const heroBgBase = heroBgBaseRef.current;
     const heroBgReveal = heroBgRevealRef.current;
     const insideBgBase = insideBgBaseRef.current;
@@ -629,10 +698,12 @@ export function TakeAWokStrideMenu() {
     const filterBarEl = filterBarRef.current;
     const catBlocksEl = catBlocksRef.current;
     const rangeEl = rangeRef.current;
+    const feastTabsEl = feastTabsRef.current;
     const thumbsEl = thumbsRef.current;
     const buyBtn = buyBtnRef.current;
     const buyLabel = buyLabelRef.current;
     const buyPrice = buyPriceRef.current;
+    const feastClearBtn = feastClearBtnRef.current;
     const trayFab = trayFabRef.current;
     const mobileDock = mobileDockRef.current;
     const trayBackdrop = trayBackdropRef.current;
@@ -649,6 +720,7 @@ export function TakeAWokStrideMenu() {
       !ambientCanvas ||
       !glCanvas ||
       !flavorsEl ||
+      !flavorsPinEl ||
       !heroBgBase ||
       !heroBgReveal ||
       !insideBgBase ||
@@ -686,10 +758,12 @@ export function TakeAWokStrideMenu() {
       !filterBarEl ||
       !catBlocksEl ||
       !rangeEl ||
+      !feastTabsEl ||
       !thumbsEl ||
       !buyBtn ||
       !buyLabel ||
       !buyPrice ||
+      !feastClearBtn ||
       !trayFab ||
       !mobileDock ||
       !trayBackdrop ||
@@ -839,7 +913,7 @@ export function TakeAWokStrideMenu() {
     let hoverTilt = { x: 0, y: 0 };
     let activeFilter = "all";
     const cart: CartEntry[] = [];
-    let feastSlots: Array<number | null> = [null, null, null];
+    let feastSlots: Array<FeastDishPick | null> = [null, null, null];
     let feastTouched = false;
     let feastAutoFilled = false;
 
@@ -850,8 +924,10 @@ export function TakeAWokStrideMenu() {
     heroTopbar.querySelectorAll("[data-dynamic-tab]").forEach((el) => el.remove());
     cardsEl.innerHTML = "";
     filterBarEl.innerHTML = "";
+    feastTabsEl.innerHTML = "";
     thumbsEl.innerHTML = "";
     stormEl.innerHTML = "";
+    inStage.dataset.step = "0";
 
     const renderTray = () => {
       if (!cart.length) {
@@ -1149,12 +1225,10 @@ export function TakeAWokStrideMenu() {
             const photoHtml = item.image
               ? `<div class="taw-dish-photo-wrap">
                   <img src="${item.image}" alt="${item.name}" loading="lazy" />
-                  ${
-                    item.badge
-                      ? `<span class="taw-dish-photo-badge${item.badge.toLowerCase().includes("new") ? " new" : ""}">${item.badge}</span>`
-                      : ""
-                  }
                 </div>`
+              : "";
+            const inlineBadgeHtml = item.badge
+              ? `<span class="taw-dish-inline-badge${item.badge.toLowerCase().includes("new") ? " new" : ""}">${item.badge}</span>`
               : "";
 
             if (sec.dualPricing) {
@@ -1166,7 +1240,7 @@ export function TakeAWokStrideMenu() {
                 <div class="taw-dish-body">
                   <div>
                     <div class="taw-dish-top">
-                      <div class="taw-dish-name">${item.name}</div>
+                      <div class="taw-dish-name">${item.name}${inlineBadgeHtml}</div>
                       <span class="taw-dish-price-tag">${item.alaCarte ? `₱${item.alaCarte} / ` : ""}₱${item.withYangChao}</span>
                     </div>
                     <p class="taw-dish-desc" style="margin-top:4px">${subNote}</p>
@@ -1216,7 +1290,7 @@ export function TakeAWokStrideMenu() {
                 <div class="taw-dish-body">
                   <div>
                     <div class="taw-dish-top">
-                      <div class="taw-dish-name">${item.name}</div>
+                      <div class="taw-dish-name">${item.name}${inlineBadgeHtml}</div>
                       <span class="taw-dish-price-tag">₱110–₱215</span>
                     </div>
                     <p class="taw-dish-desc" style="margin-top:4px">${item.description ?? ""}</p>
@@ -1273,7 +1347,7 @@ export function TakeAWokStrideMenu() {
                 <div class="taw-dish-body">
                   <div>
                     <div class="taw-dish-top">
-                      <div class="taw-dish-name">${item.name}</div>
+                      <div class="taw-dish-name">${item.name}${inlineBadgeHtml}</div>
                       <span class="taw-dish-price-tag">₱${item.price ?? 0}</span>
                     </div>
                     ${item.description ? `<p class="taw-dish-desc" style="margin-top:4px">${item.description}</p>` : ""}
@@ -1414,13 +1488,33 @@ export function TakeAWokStrideMenu() {
     });
     renderMenuBoard();
 
-    // Feast Builder
-    const thumbCountEls: HTMLElement[] = [];
+    // Custom 37-Dish Feast Builder (choose ANY specific dish across all 5 categories!)
+    const feastTabBtns: HTMLButtonElement[] = [];
+    const dishThumbMap = new Map<string, HTMLElement>();
+
+    const makeFeastPick = (cat: TawCategory, dish: TawDrillItem): FeastDishPick => ({
+      id: dish.id,
+      name: dish.name,
+      price: dish.price,
+      image: dish.image,
+      catName: cat.shortLabel,
+      accent: cat.accent,
+      glowRgb: cat.glowRgb,
+    });
+
+    const syncFeastThumbCounts = () => {
+      dishThumbMap.forEach((badgeEl, dishId) => {
+        const c = feastSlots.filter((s) => s?.id === dishId).length;
+        badgeEl.classList.toggle("on", c > 0);
+        badgeEl.textContent = c === 1 ? "✓" : c > 1 ? String(c) : "";
+      });
+    };
+
     const renderFeast = () => {
       slotEls.forEach((slotEl, idx) => {
-        const catIdx = feastSlots[idx] ?? null;
+        const pick = feastSlots[idx] ?? null;
         slotEl.innerHTML = "";
-        if (catIdx === null) {
+        if (!pick) {
           slotEl.classList.remove("filled");
           const emptyMark = document.createElement("div");
           emptyMark.className = "taw-slot-x";
@@ -1429,14 +1523,20 @@ export function TakeAWokStrideMenu() {
           emptyMark.style.pointerEvents = "none";
           slotEl.appendChild(emptyMark);
         } else {
-          const cat = CATS[catIdx]!;
           slotEl.classList.add("filled");
           const card = document.createElement("div");
           card.className = "taw-slot-card";
-          card.innerHTML = `<img src="${cat.image}" alt="${cat.feastPick.name}" />`;
+          card.innerHTML = `
+            <img src="${pick.image}" alt="${pick.name}" />
+            <div class="taw-slot-caption">
+              <span class="taw-slot-cap-name">${pick.name}</span>
+              <span class="taw-slot-cap-price">₱${pick.price}</span>
+            </div>
+          `;
           const rm = document.createElement("button");
           rm.type = "button";
           rm.className = "taw-slot-x";
+          rm.setAttribute("aria-label", `Remove ${pick.name}`);
           rm.textContent = "×";
           rm.onclick = () => {
             feastTouched = true;
@@ -1447,19 +1547,19 @@ export function TakeAWokStrideMenu() {
           slotEl.appendChild(rm);
         }
       });
-      thumbCountEls.forEach((el, i) => {
-        const c = feastSlots.filter((s) => s === i).length;
-        el.classList.toggle("on", c > 0);
-        el.textContent = c === 1 ? "✓" : c > 1 ? String(c) : "";
-      });
-      const filled = feastSlots.filter((s): s is number => s !== null);
+
+      syncFeastThumbCounts();
+
+      const filled = feastSlots.filter((s): s is FeastDishPick => s !== null);
       const remaining = 3 - filled.length;
+      feastClearBtn.style.display = filled.length > 0 ? "inline-flex" : "none";
+
       if (remaining > 0) {
         buyBtn.disabled = true;
         buyLabel.textContent = `Pick ${remaining} more`;
         buyPrice.textContent = "";
       } else {
-        const rawSum = filled.reduce((s, ci) => s + CATS[ci]!.feastPick.price, 0);
+        const rawSum = filled.reduce((s, item) => s + item.price, 0);
         const finalPrice = Math.max(0, rawSum - FEAST_DISCOUNT_PHP);
         buyBtn.disabled = false;
         buyLabel.textContent = "Add 3-Item Feast to Tray";
@@ -1467,40 +1567,67 @@ export function TakeAWokStrideMenu() {
       }
     };
 
+    const renderFeastCategoryDishes = (catIdx: number) => {
+      feastTabBtns.forEach((tb, i) => tb.classList.toggle("active", i === catIdx));
+      thumbsEl.innerHTML = "";
+      dishThumbMap.clear();
+      const cat = CATS[catIdx]!;
+      cat.drillItems.forEach((dish) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "taw-thumb";
+        btn.dataset.dishId = dish.id;
+        btn.style.setProperty("--c", cat.accent);
+        btn.innerHTML = `
+          <span class="taw-thumb-count" aria-hidden="true"></span>
+          <span class="taw-thumb-box"><img src="${dish.image}" alt="${dish.name}" loading="lazy" /></span>
+          <span class="taw-thumb-name">${dish.name}<br/><span class="mono" style="color:#e8be66">₱${dish.price}</span></span>
+        `;
+        btn.onclick = () => {
+          feastTouched = true;
+          const emptyIdx = feastSlots.findIndex((s) => s === null);
+          if (emptyIdx === -1) return;
+          feastSlots[emptyIdx] = makeFeastPick(cat, dish);
+          root.style.setProperty("--taw-g", `rgba(${cat.glowRgb}, 0.56)`);
+          renderFeast();
+        };
+        thumbsEl.appendChild(btn);
+        dishThumbMap.set(dish.id, btn.querySelector<HTMLElement>(".taw-thumb-count")!);
+      });
+      syncFeastThumbCounts();
+    };
+
     CATS.forEach((cat, i) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "taw-thumb";
-      btn.style.setProperty("--c", cat.accent);
-      btn.innerHTML = `
-        <span class="taw-thumb-count" aria-hidden="true"></span>
-        <span class="taw-thumb-box"><img src="${cat.image}" alt="${cat.feastPick.name}" loading="lazy" /></span>
-        <span class="taw-thumb-name">${cat.feastPick.name}<br/><span class="mono" style="color:#e8be66">₱${cat.feastPick.price}</span></span>
-      `;
-      btn.onclick = () => {
-        feastTouched = true;
-        const emptyIdx = feastSlots.findIndex((s) => s === null);
-        if (emptyIdx === -1) return;
-        feastSlots[emptyIdx] = i;
-        root.style.setProperty("--taw-g", `rgba(${cat.glowRgb}, 0.56)`);
-        renderFeast();
-      };
-      thumbsEl.appendChild(btn);
-      thumbCountEls.push(btn.querySelector<HTMLElement>(".taw-thumb-count")!);
+      const tb = document.createElement("button");
+      tb.type = "button";
+      tb.className = "taw-feast-tab" + (i === 0 ? " active" : "");
+      tb.dataset.feastCat = cat.id;
+      tb.innerHTML = `<span>${cat.shortLabel}</span><span class="taw-filter-count">${cat.drillItems.length}</span>`;
+      tb.onclick = () => renderFeastCategoryDishes(i);
+      feastTabsEl.appendChild(tb);
+      feastTabBtns.push(tb);
     });
+
+    feastClearBtn.onclick = () => {
+      feastTouched = true;
+      feastSlots = [null, null, null];
+      renderFeast();
+    };
+
+    renderFeastCategoryDishes(0);
     renderFeast();
 
     buyBtn.onclick = () => {
       if (feastSlots.some((s) => s === null)) return;
-      const chosen = feastSlots as number[];
-      const rawSum = chosen.reduce((s, ci) => s + CATS[ci]!.feastPick.price, 0);
+      const chosen = feastSlots as FeastDishPick[];
+      const rawSum = chosen.reduce((s, item) => s + item.price, 0);
       const finalPrice = Math.max(0, rawSum - FEAST_DISCOUNT_PHP);
-      const names = chosen.map((ci) => CATS[ci]!.feastPick.name).join(" + ");
-      chosen.forEach((ci, k) => {
+      const names = chosen.map((item) => item.name).join(" + ");
+      chosen.forEach((item, k) => {
         const src = slotEls[k]!.querySelector(".taw-slot-card") ?? slotEls[k]!;
         flyToCart(
           src,
-          CATS[ci]!.image,
+          item.image,
           k === chosen.length - 1
             ? () => {
                 cart.push({
@@ -1508,7 +1635,7 @@ export function TakeAWokStrideMenu() {
                   name: "TAW 3-Item Feast Bundle",
                   detail: names,
                   price: finalPrice,
-                  image: CATS[chosen[0]!]!.image,
+                  image: chosen[0]!.image,
                   qty: 1,
                 });
                 updateCartUI(true);
@@ -1585,6 +1712,7 @@ export function TakeAWokStrideMenu() {
       inNum.textContent = numStr;
       inHead.innerHTML = headLines.join("<br/>");
       inDesc.textContent = descText;
+      inStage.dataset.step = String(stepIdx);
       inStepPills.forEach((b, i) => b.classList.toggle("active", i === stepIdx));
 
       if (stepIdx === 1) {
@@ -1660,6 +1788,7 @@ export function TakeAWokStrideMenu() {
     const setStep = (nextStep: number) => {
       if (nextStep === activeStep) return;
       activeStep = nextStep;
+      inStage.dataset.step = String(nextStep);
       if (nextStep !== 2) step3SpinDeg = 0;
       const destAngle = STEP_ANGLES[nextStep]! + manualFlipOffset;
       if (reducedMotion) {
@@ -2039,16 +2168,18 @@ export function TakeAWokStrideMenu() {
       };
     };
 
-    // Drag & Raycast
+    // Drag & Raycast with axis lock so vertical scrolling stays 100% natural on mobile!
     const raycaster = new THREE.Raycaster();
     let drag: {
       id: number;
       startX: number;
+      startY: number;
       lastX: number;
       lastT: number;
       pos0: number;
       v: number;
       active: boolean;
+      axisLock: "none" | "x" | "y";
     } | null = null;
 
     const onArcPointerDown = (e: PointerEvent) => {
@@ -2056,18 +2187,30 @@ export function TakeAWokStrideMenu() {
       drag = {
         id: e.pointerId,
         startX: e.clientX,
+        startY: e.clientY,
         lastX: e.clientX,
         lastT: performance.now(),
         pos0: pos,
         v: 0,
         active: false,
+        axisLock: "none",
       };
     };
 
     const onWindowPointerMove = (e: PointerEvent) => {
-      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag || e.pointerId !== drag.id || drag.axisLock === "y") return;
       const dx = e.clientX - drag.startX;
-      if (!drag.active && Math.abs(dx) > 6) {
+      const dy = e.clientY - drag.startY;
+      if (drag.axisLock === "none") {
+        if (Math.hypot(dx, dy) < 7) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.1) {
+          drag.axisLock = "x";
+        } else {
+          drag.axisLock = "y";
+          return;
+        }
+      }
+      if (!drag.active) {
         drag.active = true;
         slideTween = null;
         root.classList.add("taw-dragging");
@@ -2078,7 +2221,7 @@ export function TakeAWokStrideMenu() {
         }
       }
       if (drag.active) {
-        const heroRect = flavorsEl.getBoundingClientRect();
+        const heroRect = flavorsPinEl.getBoundingClientRect();
         const corridor = computeHeroCorridor(window.innerWidth, heroRect);
         const nextPos =
           drag.pos0 - dx / Math.max(76, 268 * corridor.arcScale * (corridor.phone ? 1.08 : 1));
@@ -2233,6 +2376,7 @@ export function TakeAWokStrideMenu() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const heroRect = flavorsEl.getBoundingClientRect();
+      const heroPinRect = flavorsPinEl.getBoundingClientRect();
       const inRect = insideEl.getBoundingClientRect();
       const shopRect = shopEl.getBoundingClientRect();
       const rRect = rangeEl.getBoundingClientRect();
@@ -2348,20 +2492,20 @@ export function TakeAWokStrideMenu() {
         sp.el.style.opacity = op.toFixed(3);
       }
 
-      // Auto-fill 3-item Feast
+      // Auto-fill 3-item Feast with 3 specific popular dishes (replaceable in 1 tap!)
       if (!feastAutoFilled && !feastTouched && rRect.top < vh * 0.72) {
         feastAutoFilled = true;
-        const picks = [
-          activeCatIdx,
-          (activeCatIdx + 1) % CATS.length,
-          (activeCatIdx + 4) % CATS.length,
+        const starterPicks = [
+          makeFeastPick(CATS[0]!, CATS[0]!.drillItems[0]!), // SIOMAI
+          makeFeastPick(CATS[1]!, CATS[1]!.drillItems[1]!), // CHEESE BURGER
+          makeFeastPick(CATS[4]!, CATS[4]!.drillItems[0]!), // STRAWBERRY SODA
         ];
-        picks.forEach((ci, k) => {
+        starterPicks.forEach((pick, k) => {
           window.setTimeout(
             () => {
               if (disposed || feastTouched) return;
-              feastSlots[k] = ci;
-              root.style.setProperty("--taw-g", `rgba(${CATS[ci]!.glowRgb}, 0.56)`);
+              feastSlots[k] = pick;
+              root.style.setProperty("--taw-g", `rgba(${pick.glowRgb}, 0.56)`);
               renderFeast();
             },
             220 + k * 150
@@ -2375,7 +2519,7 @@ export function TakeAWokStrideMenu() {
         const jT = Math.round(target);
         const p1 = clamp(1 - inRect.top / vh, 0, 1);
         const p3 = clamp((vh - shopRect.top) / (0.72 * vh), 0, 1);
-        const corridor = computeHeroCorridor(vw, heroRect);
+        const corridor = computeHeroCorridor(vw, heroPinRect);
 
         const otherFade = 1 - clamp(1.6 * p1);
         const startJ = Math.floor(pos) - 5;
@@ -2554,86 +2698,89 @@ export function TakeAWokStrideMenu() {
         </button>
       </nav>
 
-      {/* Section 1: Hero 3D Arc (#flavors) */}
+      {/* Section 1: Hero 3D Arc (#flavors) with gentle mobile sticky dwell */}
       <section
         id="flavors"
         className="taw-flavors"
         ref={flavorsRef}
         aria-label="Interactive 3D menu showcase"
       >
-        <div className="taw-stage-bg">
-          <div className="taw-bg-layer taw-bg-base" ref={heroBgBaseRef} />
-          <div className="taw-bg-layer taw-bg-reveal" ref={heroBgRevealRef} />
-          <div className="taw-bg-vignette" />
-        </div>
+        <div className="taw-flavors-pin" ref={flavorsPinRef}>
+          <div className="taw-stage-bg">
+            <div className="taw-bg-layer taw-bg-base" ref={heroBgBaseRef} />
+            <div className="taw-bg-layer taw-bg-reveal" ref={heroBgRevealRef} />
+            <div className="taw-bg-vignette" />
+          </div>
 
-        <div
-          className="taw-cat-strip"
-          ref={heroTopbarRef}
-          role="tablist"
-          aria-label="Choose menu category"
-        >
-          <button type="button" className="taw-cat-tab back-btn" ref={backToCatsBtnRef}>
-            ← All
-          </button>
-          <button type="button" className="taw-cat-tab active" data-tab="all">
-            All
-          </button>
-        </div>
-
-        <div className="taw-arc" ref={arcRef} aria-label="Interactive 3D menu carousel" />
-
-        <button
-          type="button"
-          className="taw-edge-arrow left"
-          ref={prevBtnRef}
-          aria-label="Previous dish"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            width="26"
-            height="26"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+          <div
+            className="taw-cat-strip"
+            ref={heroTopbarRef}
+            role="tablist"
+            aria-label="Choose menu category"
           >
-            <path d="m15 18-6-6 6-6" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          className="taw-edge-arrow right"
-          ref={nextBtnRef}
-          aria-label="Next dish"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            width="26"
-            height="26"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            <button type="button" className="taw-cat-tab back-btn" ref={backToCatsBtnRef}>
+              ← All
+            </button>
+            <button type="button" className="taw-cat-tab active" data-tab="all">
+              All
+            </button>
+          </div>
+
+          <div className="taw-arc" ref={arcRef} aria-label="Interactive 3D menu carousel" />
+
+          <button
+            type="button"
+            className="taw-edge-arrow left"
+            ref={prevBtnRef}
+            aria-label="Previous dish"
           >
-            <path d="m9 18 6-6-6-6" />
-          </svg>
-        </button>
+            <svg
+              viewBox="0 0 24 24"
+              width="26"
+              height="26"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="taw-edge-arrow right"
+            ref={nextBtnRef}
+            aria-label="Next dish"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="26"
+              height="26"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
 
-        <div className="taw-count" ref={countRef} aria-hidden="true">
-          01
-        </div>
+          <div className="taw-count" ref={countRef} aria-hidden="true">
+            01
+          </div>
 
-        <div className="taw-hero-footer" ref={heroFooterRef}>
-          <h2 className="taw-title" ref={titleRef} aria-live="polite">
-            YANG CHAO
-          </h2>
-          <p className="taw-hero-sub" ref={heroSubRef}>
-            Special Fried Rice with Toppings · From ₱65
-          </p>
-          <div className="taw-hero-action-bar" ref={heroActionsRef} />
+          <div className="taw-hero-footer" ref={heroFooterRef}>
+            <h2 className="taw-title" ref={titleRef} aria-live="polite">
+              YANG CHAO
+            </h2>
+            <p className="taw-hero-sub" ref={heroSubRef}>
+              Special Fried Rice with Toppings · From ₱65
+            </p>
+            <div className="taw-hero-action-bar" ref={heroActionsRef} />
+            <p className="taw-hero-mobile-hint">Swipe cards ← → · Scroll ↓ for Inside</p>
+          </div>
         </div>
       </section>
 
@@ -2803,16 +2950,33 @@ export function TakeAWokStrideMenu() {
               SAVE ₱25
             </h2>
             <p className="taw-range-sub">
-              Mix and match any three TAKE A WOK favorites — Yang Chao, TAW Burgers, Crispy Wings,
-              Cheesy Bacon Fries, or Refreshers — and save ₱25 on your feast bundle.
+              Pick ANY three specific dishes across all 37 TAKE A WOK favorites — Yang Chao,
+              Burgers, Wings, Crispy Snacks, or Drinks — and save ₱25 on your custom bundle.
             </p>
+
+            <div
+              className="taw-feast-tabs"
+              ref={feastTabsRef}
+              role="tablist"
+              aria-label="Choose feast dish category"
+            />
 
             <div className="taw-thumbs" ref={thumbsRef} />
 
-            <button type="button" className="taw-buy-btn" ref={buyBtnRef} disabled>
-              <span ref={buyLabelRef}>Pick 3 more</span>
-              <span className="mono" ref={buyPriceRef} style={{ opacity: 0.78 }} />
-            </button>
+            <div className="taw-feast-actions">
+              <button type="button" className="taw-buy-btn" ref={buyBtnRef} disabled>
+                <span ref={buyLabelRef}>Pick 3 more</span>
+                <span className="mono" ref={buyPriceRef} style={{ opacity: 0.78 }} />
+              </button>
+              <button
+                type="button"
+                className="taw-feast-clear"
+                ref={feastClearBtnRef}
+                style={{ display: "none" }}
+              >
+                Clear All
+              </button>
+            </div>
           </div>
 
           <div className="taw-glow-stage">
