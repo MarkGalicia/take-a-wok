@@ -1,0 +1,17 @@
+-- =============================================================================
+-- Safe Local Development Seed File
+-- =============================================================================
+-- SECURITY:
+-- - Never seed real user credentials, passwords, API keys, or production records.
+-- - Because `public.profiles` references `auth.users(id)`, local test accounts
+--   should be created through the application's `/sign-up` flow or via the
+--   Supabase local Auth API (`http://127.0.0.1:54321/auth/v1/signup`).
+--
+-- Once a local test user exists in `auth.users`, the `on_auth_user_created`
+-- trigger automatically provisions their `public.profiles` and
+-- `public.user_preferences` rows, and `/onboarding` creates their initial
+-- organization and owner membership atomically.
+--
+-- Add safe, non-sensitive reference/lookup seed records here as domain tables
+-- are introduced in future milestones.
+select 'saas-starter seed complete (no sensitive records inserted)' as status;
