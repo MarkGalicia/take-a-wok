@@ -5,8 +5,10 @@ test.describe("public and authentication routes", () => {
     await page.goto("/");
     await expect(page.locator("#story")).toBeVisible();
     await expect(page.locator("#story canvas")).toBeVisible();
+    await expect(page.locator("#flavors")).toBeVisible();
+    await expect(page.locator("#menuBoard")).toBeVisible();
     await expect(page.locator("#craft")).toBeVisible();
-    await expect(page.locator("#menu")).toBeVisible();
+    await expect(page.locator("#feedback")).toBeVisible();
   });
 
   test("health endpoint returns ok JSON without leaking secrets", async ({ request }) => {

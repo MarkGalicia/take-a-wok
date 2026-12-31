@@ -30,6 +30,29 @@ const DEFAULT_MANIFEST: CinematicManifest = {
   format: "webp",
 };
 
+const MOBILE_STORY_ACTS = [
+  {
+    until: 0.24,
+    label: "ACT 01 · GOLDEN OIL",
+    caption: "First drop hits blistering carbon steel — crown splash & spiral coat.",
+  },
+  {
+    until: 0.58,
+    label: "ACT 02 · WOK VORTEX",
+    caption: "Jasmine rice, golden egg & scallions pulled into a high-heat whirlpool.",
+  },
+  {
+    until: 0.86,
+    label: "ACT 03 · 420°C FLAME TOSS",
+    caption: "Tossed high above roaring burners for authentic smoky wok hei.",
+  },
+  {
+    until: 1.0,
+    label: "ACT 04 · SIGNATURE BOWL",
+    caption: "Plated steaming hot — scroll down for our interactive 3D menu.",
+  },
+] as const;
+
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const smooth = (x: number) => x * x * (3 - 2 * x);
 
@@ -43,6 +66,10 @@ export function TakeAWokCinema() {
   const loaderRef = React.useRef<HTMLDivElement | null>(null);
   const scrubRef = React.useRef<HTMLInputElement | null>(null);
   const pctRef = React.useRef<HTMLSpanElement | null>(null);
+  const mobileActWrapRef = React.useRef<HTMLDivElement | null>(null);
+  const mobileActLabelRef = React.useRef<HTMLParagraphElement | null>(null);
+  const mobileActCaptionRef = React.useRef<HTMLParagraphElement | null>(null);
+  const lastMobileActRef = React.useRef(-1);
 
   const [reducedMotion, setReducedMotion] = React.useState(false);
   const [playState, setPlayState] = React.useState<"idle" | "playing" | "ended">("idle");
@@ -142,18 +169,61 @@ export function TakeAWokCinema() {
       }
     };
 
-    const drawCover = (img: HTMLImageElement) => {
+    const drawFrame = (img: HTMLImageElement) => {
       if (!img.complete || !img.naturalWidth) return false;
       const W = canvas.width;
       const H = canvas.height;
       const iw = img.naturalWidth;
       const ih = img.naturalHeight;
-      const s = Math.max(W / iw, H / ih);
-      const dw = iw * s;
-      const dh = ih * s;
-      ctx.fillStyle = "#000000";
+      const isPortrait = W / H < 1.15;
+
+      if (!isPortrait) {
+        const s = Math.max(W / iw, H / ih);
+        const dw = iw * s;
+        const dh = ih * s;
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, W, H);
+        ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        return true;
+      }
+
+      // Portrait mobile theater framing: show 100% UNCROPPED 16:9 cooking process
+      // with soft ambient glow bleed above & below instead of zoom-cropping the wok!
+      ctx.fillStyle = "#050302";
       ctx.fillRect(0, 0, W, H);
-      ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+
+      const coverScale = Math.max(W / iw, H / ih);
+      const cw = iw * coverScale;
+      const ch = ih * coverScale;
+      ctx.save();
+      ctx.globalAlpha = 0.24;
+      if ("filter" in ctx) {
+        ctx.filter = "blur(24px)";
+      }
+      ctx.drawImage(img, (W - cw) / 2, (H - ch) / 2, cw, ch);
+      ctx.restore();
+
+      const scrim = ctx.createLinearGradient(0, 0, 0, H);
+      scrim.addColorStop(0, "rgba(5, 3, 2, 0.72)");
+      scrim.addColorStop(0.28, "rgba(5, 3, 2, 0.36)");
+      scrim.addColorStop(0.72, "rgba(5, 3, 2, 0.42)");
+      scrim.addColorStop(1, "rgba(5, 3, 2, 0.82)");
+      ctx.fillStyle = scrim;
+      ctx.fillRect(0, 0, W, H);
+
+      const fitScale = Math.min(W / iw, (H * 0.56) / ih);
+      const dw = iw * fitScale;
+      const dh = ih * fitScale;
+      const dx = (W - dw) / 2;
+      const dy = Math.round(H * 0.46 - dh / 2);
+
+      ctx.drawImage(img, dx, dy, dw, dh);
+
+      // Subtle brushed-gold theater hairline borders above & below the uncropped 16:9 frame
+      ctx.fillStyle = "rgba(232, 190, 102, 0.34)";
+      ctx.fillRect(0, dy, W, Math.max(1, Math.round(window.devicePixelRatio || 1)));
+      ctx.fillRect(0, dy + dh, W, Math.max(1, Math.round(window.devicePixelRatio || 1)));
+
       return true;
     };
 
@@ -173,8 +243,22 @@ export function TakeAWokCinema() {
       const idx = Math.min(totalFrames - 1, Math.max(0, Math.round(u * (totalFrames - 1))));
       const img = findNearestLoaded(idx);
       if (img && (idx !== lastDrawnIdx || img === frames[idx])) {
-        drawCover(img);
+        drawFrame(img);
         lastDrawnIdx = idx;
+      }
+
+      // Mobile-only editorial act overlay (zero React re-renders per frame; fades out before finale)
+      if (mobileActWrapRef.current) {
+        const actFade = u >= 0.94 ? clamp(1 - (u - 0.94) / 0.03, 0, 1) : 1;
+        mobileActWrapRef.current.style.opacity = actFade.toFixed(3);
+      }
+      const actIdx = MOBILE_STORY_ACTS.findIndex((a) => u <= a.until);
+      const safeActIdx = actIdx === -1 ? MOBILE_STORY_ACTS.length - 1 : actIdx;
+      if (safeActIdx !== lastMobileActRef.current) {
+        lastMobileActRef.current = safeActIdx;
+        const act = MOBILE_STORY_ACTS[safeActIdx]!;
+        if (mobileActLabelRef.current) mobileActLabelRef.current.textContent = act.label;
+        if (mobileActCaptionRef.current) mobileActCaptionRef.current.textContent = act.caption;
       }
 
       // Pixel-aligned native 2K brushed-gold lock-in once the 3D oil ribbon animation lands
@@ -393,14 +477,38 @@ export function TakeAWokCinema() {
       id="story"
       ref={trackRef}
       aria-label="TAKE A WOK cinematic cooking story"
-      className="relative h-[950vh] bg-black"
+      className="relative h-[480vh] bg-[#050302] md:h-[950vh]"
     >
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-black">
+      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#050302]">
         <canvas
           ref={canvasRef}
           className="block h-full w-full"
           aria-label="TAKE A WOK continuous 3D cooking experience"
         />
+
+        {/* Mobile-only portrait theater act title & caption (fades cleanly before gold logo finale) */}
+        <div
+          ref={mobileActWrapRef}
+          className="pointer-events-none absolute inset-x-0 top-[104px] bottom-[104px] z-10 flex flex-col items-center justify-between px-5 text-center transition-opacity duration-300 md:hidden"
+        >
+          <div className="space-y-1.5">
+            <p className="font-mono text-[10px] font-semibold tracking-[0.2em] text-[#E8BE66] uppercase">
+              Take A Wok · 3D Cooking Film
+            </p>
+            <p
+              ref={mobileActLabelRef}
+              className="font-display text-xl font-bold tracking-[0.08em] text-[#FCF0CC]"
+            >
+              {MOBILE_STORY_ACTS[0].label}
+            </p>
+          </div>
+          <p
+            ref={mobileActCaptionRef}
+            className="max-w-xs text-xs leading-relaxed text-[#EED6A8]/88"
+          >
+            {MOBILE_STORY_ACTS[0].caption}
+          </p>
+        </div>
 
         {/* Native 2K Brushed 24K Gold Lock-In Layer (pixel-aligned over canvas end frame) */}
         <div
@@ -420,7 +528,7 @@ export function TakeAWokCinema() {
         {/* Subtle frame-loading indicator (auto-hides once all frames ready) */}
         <div
           ref={loaderRef}
-          className="pointer-events-none absolute top-20 right-4 z-30 rounded-full border border-[#E8BE66]/35 bg-[#0A0705]/85 px-3 py-1 font-mono text-[11px] text-[#F6C762] transition-opacity duration-500 sm:right-6"
+          className="pointer-events-none absolute top-[62px] right-3 z-30 rounded-full border border-[#E8BE66]/35 bg-[#0A0705]/85 px-2.5 py-0.5 font-mono text-[10px] text-[#F6C762] transition-opacity duration-500 sm:top-20 sm:right-6 sm:px-3 sm:py-1 sm:text-[11px]"
         >
           Frames 0%
         </div>
