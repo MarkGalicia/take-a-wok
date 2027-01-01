@@ -137,7 +137,7 @@ export function TakeAWokFeedback() {
   return (
     <section
       id="feedback"
-      className="relative scroll-mt-16 border-t border-[#E8BE66]/15 bg-[#050302] py-20 sm:py-28"
+      className="taw-snap-section relative border-t border-[#E8BE66]/15 bg-[#050302] py-20 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">

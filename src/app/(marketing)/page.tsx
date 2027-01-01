@@ -46,7 +46,7 @@ export default function HomePage() {
       {/* Act 3: The Craft of Wok Hei */}
       <section
         id="craft"
-        className="relative scroll-mt-16 border-t border-[#E8BE66]/15 bg-[#070403] py-20 sm:py-28"
+        className="taw-snap-section relative border-t border-[#E8BE66]/15 bg-[#070403] py-20 sm:py-28"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="max-w-2xl space-y-4">
