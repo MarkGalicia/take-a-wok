@@ -11,6 +11,7 @@ import {
   Search,
   ShoppingBag,
   Sparkles,
+  X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -33,9 +34,7 @@ interface LanternLaneExperienceProps {
   totalCartQty: number;
   onAddToCart: (item: Omit<TawCartEntry, "qty">, qty?: number) => void;
   onOpenTray: () => void;
-  onJumpToFullMenu: (categoryId?: string) => void;
-  externalProduct: LanternProduct | null;
-  onCloseExternalProduct: () => void;
+  externalStationRequest?: { catIdx: number; nonce: number } | null;
 }
 
 // Exact stall coordinates, click zone, walk length (m), and walk duration (ms) from prototype/scene.js
@@ -61,9 +60,7 @@ export function LanternLaneExperience({
   totalCartQty,
   onAddToCart,
   onOpenTray,
-  onJumpToFullMenu,
-  externalProduct,
-  onCloseExternalProduct,
+  externalStationRequest = null,
 }: LanternLaneExperienceProps) {
   const stageRef = React.useRef<HTMLElement | null>(null);
   const worldRef = React.useRef<HTMLDivElement | null>(null);
@@ -92,6 +89,9 @@ export function LanternLaneExperience({
   const [internalDetailProduct, setInternalDetailProduct] = React.useState<LanternProduct | null>(
     null
   );
+  const [fullMenuOpen, setFullMenuOpen] = React.useState(false);
+  const [fullMenuCategory, setFullMenuCategory] = React.useState<string>("all");
+  const [fullMenuQuery, setFullMenuQuery] = React.useState("");
   const [liveStatus, setLiveStatus] = React.useState("");
   const [stepAdvanced, setStepAdvanced] = React.useState(false);
 
@@ -106,7 +106,7 @@ export function LanternLaneExperience({
   );
   const reducedMotion = motionOverride ?? systemReducedMotion;
 
-  const detailProduct = externalProduct ?? internalDetailProduct;
+  const detailProduct = internalDetailProduct;
   const isDetailOpen = Boolean(detailProduct);
 
   // Imperative animation engine refs (zero per-frame React state writes)
@@ -496,18 +496,33 @@ export function LanternLaneExperience({
   );
 
   const openDish = React.useCallback((product: LanternProduct) => {
+    setFullMenuOpen(false);
     setInternalDetailProduct(product);
     setNavState("dishDetail");
   }, []);
 
   const closeDetail = React.useCallback(() => {
-    if (externalProduct) {
-      onCloseExternalProduct();
-    } else {
-      setInternalDetailProduct(null);
-    }
+    setInternalDetailProduct(null);
     setNavState(animStateRef.current.zoom ? "atStation" : "overview");
-  }, [externalProduct, onCloseExternalProduct]);
+  }, []);
+
+  const openFullMenuModal = React.useCallback((categoryId = "all") => {
+    setFullMenuCategory(categoryId);
+    setFullMenuQuery("");
+    setFullMenuOpen(true);
+  }, []);
+
+  // Respond when user clicks a card in THE TAW LINEUP above
+  const lastReqNonceRef = React.useRef<number>(0);
+  React.useEffect(() => {
+    if (!externalStationRequest || externalStationRequest.nonce === lastReqNonceRef.current) return;
+    lastReqNonceRef.current = externalStationRequest.nonce;
+    const catIdx = externalStationRequest.catIdx;
+    const timer = window.setTimeout(() => {
+      visitStation(catIdx);
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [externalStationRequest, visitStation]);
 
   // Keyboard navigation when focused inside Lantern Lane (disabled when detail modal open)
   React.useEffect(() => {
@@ -544,11 +559,11 @@ export function LanternLaneExperience({
 
   return (
     <>
-      <section
-        id="flavors"
-        ref={stageRef}
+      <div
+        ref={stageRef as React.RefObject<HTMLDivElement>}
         className={cn("ll-section", reducedMotion && "ll-still", isTall && "ll-tall")}
-        aria-label="TAKE A WOK Lantern Lane interactive kitchens"
+        role="region"
+        aria-label="TAKE A WOK Lantern Lane interactive 3D walking menu"
         data-lane-state={effectiveState}
         data-active-station={activeStation.categoryId}
         onPointerMove={(e) => {
@@ -578,9 +593,7 @@ export function LanternLaneExperience({
             <button
               type="button"
               className="ll-pill-btn"
-              onClick={() =>
-                onJumpToFullMenu(isAtOrWalkingToStation ? activeStation.categoryId : "all")
-              }
+              onClick={() => openFullMenuModal("all")}
               data-ll-full-menu
             >
               <Search className="h-4 w-4 text-[#f4cb7e]" aria-hidden="true" />
@@ -754,7 +767,7 @@ export function LanternLaneExperience({
               <button
                 type="button"
                 className="ll-tool-link"
-                onClick={() => onJumpToFullMenu(activeStation.categoryId)}
+                onClick={() => openFullMenuModal(activeStation.categoryId)}
               >
                 All {activeStation.mains.length} dishes
               </button>
@@ -903,9 +916,123 @@ export function LanternLaneExperience({
         <div className="sr-only" role="status" aria-live="polite">
           {liveStatus}
         </div>
-      </section>
+      </div>
 
-      {/* Reusable Accessible Dish Detail Modal (shared with Full Menu inspect!) */}
+      {/* Searchable Full Menu Overlay (all 45 canonical dishes & add-ons) */}
+      {fullMenuOpen ? (
+        <div
+          className="ll-detail-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Full Take A Wok menu search"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setFullMenuOpen(false);
+          }}
+        >
+          <div className="ll-fullmenu-dialog">
+            <button
+              type="button"
+              className="ll-detail-close"
+              aria-label="Close full menu"
+              onClick={() => setFullMenuOpen(false)}
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+
+            <h2 className="ll-detail-title" style={{ paddingRight: "44px" }}>
+              Full Menu
+            </h2>
+
+            <label className="ll-fullmenu-search" aria-label="Search all 45 dishes and add-ons">
+              <Search className="h-4 w-4 text-[#f4cb7e]" aria-hidden="true" />
+              <input
+                type="search"
+                placeholder="Search 37 dishes & 8 add-ons…"
+                value={fullMenuQuery}
+                onChange={(e) => setFullMenuQuery(e.target.value)}
+                data-ll-search-input
+                autoFocus
+              />
+            </label>
+
+            <div className="ll-fullmenu-filters" role="tablist" aria-label="Filter full menu">
+              {[
+                { id: "all", label: "All (45)" },
+                { id: "best-sellers", label: "★ Best Sellers" },
+                ...LANTERN_STATIONS.map((s) => ({
+                  id: s.categoryId,
+                  label: s.shortLabel,
+                })),
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={fullMenuCategory === tab.id}
+                  className={cn("ll-opt-pill", fullMenuCategory === tab.id && "active")}
+                  onClick={() => setFullMenuCategory(tab.id)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="ll-fullmenu-results">
+              {LANTERN_STATIONS.filter(
+                (st) =>
+                  fullMenuQuery.trim().length > 0 ||
+                  fullMenuCategory === "all" ||
+                  fullMenuCategory === "best-sellers" ||
+                  st.categoryId === fullMenuCategory
+              ).map((st) => {
+                const q = fullMenuQuery.trim().toLowerCase();
+                const combined = [...st.mains, ...st.addons].filter((p) => {
+                  if (fullMenuCategory === "best-sellers" && !p.badge) return false;
+                  if (!q) return true;
+                  return [p.name, p.description, st.name, ...p.ingredients]
+                    .join(" ")
+                    .toLowerCase()
+                    .includes(q);
+                });
+                if (combined.length === 0) return null;
+                return (
+                  <React.Fragment key={st.categoryId}>
+                    <h3 className="ll-fullmenu-cat-head">{st.shortLabel}</h3>
+                    {combined.map((prod) => (
+                      <button
+                        key={prod.id}
+                        type="button"
+                        className="ll-fullmenu-row"
+                        data-fullmenu-id={prod.id}
+                        onClick={() => openDish(prod)}
+                      >
+                        {prod.image ? (
+                          <img src={prod.image} alt="" loading="lazy" />
+                        ) : (
+                          <span className="ll-fullmenu-addon-icon">ADD</span>
+                        )}
+                        <span>
+                          <strong style={{ display: "block", fontSize: "14px" }}>
+                            {prod.name}
+                          </strong>
+                          <small style={{ color: "rgba(255,244,223,0.62)", fontSize: "11.5px" }}>
+                            {prod.kind === "addon"
+                              ? "Standalone add-on"
+                              : (prod.badge ?? st.shortLabel)}
+                          </small>
+                        </span>
+                        <b>{formatProductPriceLabel(prod)}</b>
+                      </button>
+                    ))}
+                  </React.Fragment>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Reusable Accessible Dish Detail Modal */}
       <LanternDishDetail
         key={detailProduct?.id ?? "closed"}
         product={detailProduct}
