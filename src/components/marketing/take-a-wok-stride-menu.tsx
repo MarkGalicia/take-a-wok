@@ -11,7 +11,7 @@ import {
   type TawDrillItem,
 } from "@/lib/menu/take-a-wok-menu-data";
 import type { TawCartEntry } from "@/lib/menu/take-a-wok-cart-types";
-import { TakeAWokMenuBoard } from "@/components/marketing/take-a-wok-menu-board";
+import { LanternLaneExperience } from "@/components/marketing/lantern-lane-experience";
 import { TakeAWokOrderTray } from "@/components/marketing/take-a-wok-order-tray";
 import "./take-a-wok-stride-menu.css";
 
@@ -644,9 +644,10 @@ export function TakeAWokStrideMenu() {
 
   const [cart, setCart] = React.useState<TawCartEntry[]>([]);
   const [trayOpen, setTrayOpen] = React.useState(false);
-  const [menuFilter, setMenuFilterState] = React.useState<string>("all");
-
-  const inspectIn3DRef = React.useRef<(catIdx: number, dishIdx: number) => void>(() => {});
+  const [lanternStationReq, setLanternStationReq] = React.useState<{
+    catIdx: number;
+    nonce: number;
+  } | null>(null);
 
   const totalCartQty = React.useMemo(() => cart.reduce((s, it) => s + it.qty, 0), [cart]);
 
@@ -700,9 +701,26 @@ export function TakeAWokStrideMenu() {
   const addToCartBridgeRef = React.useRef(handleAddToCart);
   addToCartBridgeRef.current = handleAddToCart;
 
+  const handleAddToCartWithQty = React.useCallback(
+    (item: Omit<TawCartEntry, "qty">, qty = 1) => {
+      setCart((prev) => {
+        const idx = prev.findIndex((c) => c.key === item.key);
+        if (idx >= 0) {
+          return prev.map((c, i) => (i === idx ? { ...c, qty: c.qty + qty } : c));
+        }
+        return [...prev, { ...item, qty }];
+      });
+      bumpTrayFab();
+    },
+    [bumpTrayFab]
+  );
+
   const selectMenuFilterBridgeRef = React.useRef((catId: string, scrollToBoard = false) => {
-    setMenuFilterState(catId);
     if (scrollToBoard) {
+      const catIdx = CATS.findIndex((c) => c.id === catId);
+      if (catIdx >= 0) {
+        setLanternStationReq({ catIdx, nonce: Date.now() });
+      }
       const board = menuBoardRef.current;
       if (board) {
         const navH = window.innerWidth < 820 ? 58 : 72;
@@ -1738,11 +1756,6 @@ export function TakeAWokStrideMenu() {
       }
     };
 
-    inspectIn3DRef.current = (catIdx: number, dishIdx: number) => {
-      void enterDishMode(catIdx, dishIdx);
-      flavorsEl.scrollIntoView({ behavior: "smooth" });
-    };
-
     const enterCategoryMode = async (focusCatIdx = activeCatIdx) => {
       const myToken = ++navToken;
       viewMode = "categories";
@@ -2631,15 +2644,14 @@ export function TakeAWokStrideMenu() {
           <div className="taw-menu-board" id="menuBoard" ref={menuBoardRef}>
             <div className="taw-board-header">
               <h3 className="taw-board-title">COMPLETE TAKE A WOK MENU</h3>
-              <span className="taw-board-hint">SWITCH CATEGORIES ANYTIME BELOW ↓</span>
+              <span className="taw-board-hint">WALK INTO ANY KITCHEN BELOW · 45 ITEMS ↓</span>
             </div>
 
-            <TakeAWokMenuBoard
-              activeFilter={menuFilter}
-              onSelectFilter={(filterId) => setMenuFilterState(filterId)}
-              cart={cart}
-              onAddToCart={handleAddToCart}
-              onInspectIn3D={(catIdx, dishIdx) => inspectIn3DRef.current(catIdx, dishIdx)}
+            <LanternLaneExperience
+              totalCartQty={totalCartQty}
+              onAddToCart={handleAddToCartWithQty}
+              onOpenTray={() => setTrayOpen(true)}
+              externalStationRequest={lanternStationReq}
             />
           </div>
         </div>

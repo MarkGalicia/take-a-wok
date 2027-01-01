@@ -2,6 +2,14 @@
 "use client";
 
 import * as React from "react";
+import { Search, X } from "lucide-react";
+import {
+  buildLanternCartKey,
+  formatPhp,
+  resolveProductBySectionItem,
+  slugifyPart,
+  type LanternProduct,
+} from "@/lib/menu/lantern-lane-catalog";
 import {
   TAW_CATEGORIES,
   type TawCategory,
@@ -14,8 +22,9 @@ interface TakeAWokMenuBoardProps {
   activeFilter: string;
   onSelectFilter: (filterId: string, shouldScroll?: boolean) => void;
   cart: TawCartEntry[];
-  onAddToCart: (item: Omit<TawCartEntry, "qty">, sourceEl?: Element) => void;
-  onInspectIn3D: (catIdx: number, dishIdx: number) => void;
+  onAddToCart: (item: Omit<TawCartEntry, "qty">, qty?: number) => void;
+  onInspectProduct: (product: LanternProduct) => void;
+  onWalkToStation: (catIdx: number) => void;
 }
 
 export function TakeAWokMenuBoard({
@@ -23,9 +32,11 @@ export function TakeAWokMenuBoard({
   onSelectFilter,
   cart,
   onAddToCart,
-  onInspectIn3D,
+  onInspectProduct,
+  onWalkToStation,
 }: TakeAWokMenuBoardProps) {
   const [selectedFlavors, setSelectedFlavors] = React.useState<Record<string, string>>({});
+  const [searchQuery, setSearchQuery] = React.useState("");
   const [animEpoch, setAnimEpoch] = React.useState(0);
   const blocksWrapRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -60,20 +71,37 @@ export function TakeAWokMenuBoard({
   );
 
   const visibleCategories = React.useMemo(() => {
-    if (activeFilter === "all") return TAW_CATEGORIES;
-    if (activeFilter === "best-sellers") {
-      return TAW_CATEGORIES.map((cat) => ({
+    const q = searchQuery.trim().toLowerCase();
+    const baseCats =
+      activeFilter === "all" || activeFilter === "best-sellers"
+        ? TAW_CATEGORIES
+        : TAW_CATEGORIES.filter((c) => c.id === activeFilter);
+
+    return baseCats
+      .map((cat) => ({
         ...cat,
         sections: cat.sections
           .map((sec) => ({
             ...sec,
-            items: sec.items.filter((it) => Boolean(it.badge)),
+            items: sec.items.filter((it) => {
+              if (activeFilter === "best-sellers" && !it.badge) return false;
+              if (!q) return true;
+              const hay = [
+                it.name,
+                it.description ?? "",
+                cat.name,
+                sec.title,
+                ...(it.flavors ?? []),
+              ]
+                .join(" ")
+                .toLowerCase();
+              return hay.includes(q);
+            }),
           }))
           .filter((sec) => sec.items.length > 0),
-      })).filter((cat) => cat.sections.length > 0);
-    }
-    return TAW_CATEGORIES.filter((c) => c.id === activeFilter);
-  }, [activeFilter]);
+      }))
+      .filter((cat) => cat.sections.length > 0);
+  }, [activeFilter, searchQuery]);
 
   const handleFilterClick = (filterId: string) => {
     onSelectFilter(filterId, true);
@@ -88,18 +116,11 @@ export function TakeAWokMenuBoard({
     }
   };
 
-  const getQtyForItem = (cat: TawCategory, item: TawMenuItem) => {
-    const basePrefix = `${cat.id}-${item.name}`;
-    return cart
-      .filter(
-        (c) =>
-          c.key === basePrefix ||
-          c.key.startsWith(`${basePrefix}-`) ||
-          c.key === `w2-${item.name}` ||
-          c.key === `w4-${item.name}` ||
-          c.key === `w6-${item.name}`
-      )
-      .reduce((sum, c) => sum + c.qty, 0);
+  const getQtyForItem = (cat: TawCategory, item: TawMenuItem, isAddon: boolean) => {
+    const resolved = resolveProductBySectionItem(cat.id, item.name, isAddon);
+    if (!resolved) return 0;
+    const prefix = `ll::${resolved.id}::`;
+    return cart.filter((c) => c.key.startsWith(prefix)).reduce((sum, c) => sum + c.qty, 0);
   };
 
   const handleCardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -115,26 +136,49 @@ export function TakeAWokMenuBoard({
 
   return (
     <>
-      {/* Sticky Obsidian-Gold Category Filter Bar */}
+      {/* Sticky Obsidian-Gold Category Filter & Search Bar */}
       <div className="taw-board-sticky-nav" id="boardStickyNav">
-        <div className="taw-filter-bar" role="tablist" aria-label="Filter menu by category">
-          {filterDefs.map((f) => {
-            const isAct = f.id === activeFilter;
-            return (
+        <div className="taw-board-nav-row">
+          <div className="taw-filter-bar" role="tablist" aria-label="Filter menu by category">
+            {filterDefs.map((f) => {
+              const isAct = f.id === activeFilter;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isAct}
+                  data-filter={f.id}
+                  className={cn("taw-filter-btn", isAct && "active")}
+                  onClick={() => handleFilterClick(f.id)}
+                >
+                  <span>{f.label}</span>
+                  <span className="taw-filter-count">{f.count}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <label className="taw-board-search" aria-label="Search full menu">
+            <Search className="h-3.5 w-3.5 shrink-0 text-[#E8BE66]" aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Search dishes or add-ons…"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              data-menu-search
+            />
+            {searchQuery ? (
               <button
-                key={f.id}
                 type="button"
-                role="tab"
-                aria-selected={isAct}
-                data-filter={f.id}
-                className={cn("taw-filter-btn", isAct && "active")}
-                onClick={() => handleFilterClick(f.id)}
+                aria-label="Clear search"
+                onClick={() => setSearchQuery("")}
+                className="taw-search-clear"
               >
-                <span>{f.label}</span>
-                <span className="taw-filter-count">{f.count}</span>
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
-            );
-          })}
+            ) : null}
+          </label>
         </div>
       </div>
 
@@ -145,6 +189,13 @@ export function TakeAWokMenuBoard({
         ref={blocksWrapRef}
         data-active-filter={activeFilter}
       >
+        {visibleCategories.length === 0 ? (
+          <div className="rounded-2xl border border-[#E8BE66]/20 bg-[#0D0906] p-8 text-center text-sm text-[#EED6A8]/75">
+            No matching dishes or add-ons found for &ldquo;{searchQuery}&rdquo;. Try another search
+            or switch category.
+          </div>
+        ) : null}
+
         {visibleCategories.map((cat) => {
           const catIdx = TAW_CATEGORIES.findIndex((c) => c.id === cat.id);
           return (
@@ -157,7 +208,7 @@ export function TakeAWokMenuBoard({
               <div className="taw-cat-banner">
                 <div>
                   <div className="taw-cat-banner-num">
-                    CATEGORY {cat.num} · STARTING AT ₱{cat.startingPrice}
+                    CATEGORY {cat.num} · STARTING AT {formatPhp(cat.startingPrice)}
                   </div>
                   <h4 className="taw-cat-banner-name">{cat.name}</h4>
                   <p className="taw-cat-banner-sub">{cat.tagline}</p>
@@ -165,9 +216,9 @@ export function TakeAWokMenuBoard({
                 <button
                   type="button"
                   className="taw-cta-gold"
-                  onClick={() => onInspectIn3D(catIdx, 0)}
+                  onClick={() => onWalkToStation(catIdx)}
                 >
-                  View {cat.shortLabel} in 3D ↑
+                  Walk to {cat.shortLabel} ↑
                 </button>
               </div>
 
@@ -178,18 +229,17 @@ export function TakeAWokMenuBoard({
                     <div className={cn("taw-dish-grid", sec.compact && "compact")}>
                       {sec.items.map((item) => {
                         const cardOrder = runningCardIdx++;
-                        const inTrayQty = getQtyForItem(cat, item);
+                        const isAddon = Boolean(sec.compact);
+                        const canonical = resolveProductBySectionItem(cat.id, item.name, isAddon);
+                        const inTrayQty = getQtyForItem(cat, item, isAddon);
                         const flavorKey = `${cat.id}:${item.name}`;
                         const chosenFlavor = selectedFlavors[flavorKey] ?? item.flavors?.[0] ?? "";
                         const isNewBadge = item.badge?.toLowerCase().includes("new");
 
-                        const inspectDish = () => {
-                          const dIdx = cat.drillItems.findIndex(
-                            (d) =>
-                              d.image === item.image ||
-                              d.name.toLowerCase() === item.name.toLowerCase()
-                          );
-                          onInspectIn3D(catIdx, Math.max(0, dIdx));
+                        const inspectExactProduct = () => {
+                          if (canonical) {
+                            onInspectProduct(canonical);
+                          }
                         };
 
                         return (
@@ -208,24 +258,25 @@ export function TakeAWokMenuBoard({
                             }
                             onPointerMove={handleCardPointerMove}
                             data-dish-name={item.name}
+                            data-canonical-id={canonical?.id ?? ""}
                           >
                             {item.image ? (
                               <div
                                 className="taw-dish-photo-wrap"
                                 role="button"
                                 tabIndex={0}
-                                aria-label={`Inspect ${item.name} in 3D`}
-                                onClick={inspectDish}
+                                aria-label={`Inspect ${item.name} details`}
+                                onClick={inspectExactProduct}
                                 onKeyDown={(e) => {
                                   if (e.key === "Enter" || e.key === " ") {
                                     e.preventDefault();
-                                    inspectDish();
+                                    inspectExactProduct();
                                   }
                                 }}
                               >
                                 <img src={item.image} alt={item.name} loading="lazy" />
                                 <span className="taw-dish-3d-cue" aria-hidden="true">
-                                  3D View ↑
+                                  Inspect ↑
                                 </span>
                                 {inTrayQty > 0 ? (
                                   <span
@@ -243,7 +294,11 @@ export function TakeAWokMenuBoard({
                                 <>
                                   <div>
                                     <div className="taw-dish-top">
-                                      <div className="taw-dish-name">
+                                      <button
+                                        type="button"
+                                        className="taw-dish-name text-left hover:underline"
+                                        onClick={inspectExactProduct}
+                                      >
                                         {item.name}
                                         {item.badge ? (
                                           <span
@@ -255,67 +310,56 @@ export function TakeAWokMenuBoard({
                                             {item.badge}
                                           </span>
                                         ) : null}
-                                      </div>
+                                      </button>
                                       <span className="taw-dish-price-tag">
-                                        {item.alaCarte ? `₱${item.alaCarte} / ` : ""}₱
-                                        {item.withYangChao}
+                                        {item.alaCarte ? `${formatPhp(item.alaCarte)} / ` : ""}
+                                        {formatPhp(item.withYangChao ?? 0)}
                                       </span>
                                     </div>
                                     <p className="taw-dish-desc" style={{ marginTop: "4px" }}>
                                       {item.alaCarte
                                         ? "Served hot Ala Carte or over wok-hei Yang Chao."
-                                        : "Served hot over smoky wok-hei Yang Chao fried rice."}
+                                        : "Served hot over smoky wok-hei Yang Chao fried rice (Ala Carte not available)."}
                                     </p>
                                   </div>
                                   <div className="taw-dish-actions">
-                                    {item.alaCarte ? (
+                                    {item.alaCarte && canonical ? (
                                       <button
                                         type="button"
                                         className="taw-mini-add"
-                                        onClick={(e) => {
-                                          const card = e.currentTarget.closest(".taw-dish-card");
-                                          const src =
-                                            card?.querySelector(".taw-dish-photo-wrap") ??
-                                            e.currentTarget;
-                                          onAddToCart(
-                                            {
-                                              key: `${cat.id}-${item.name}-ala`,
-                                              name: `${item.name} (Ala Carte)`,
-                                              detail: cat.name,
-                                              price: item.alaCarte!,
-                                              image: item.image || cat.image,
-                                              categoryId: cat.id,
-                                            },
-                                            src
-                                          );
-                                        }}
+                                        onClick={() =>
+                                          onAddToCart({
+                                            key: buildLanternCartKey(canonical.id, "ala-carte"),
+                                            name: canonical.name,
+                                            detail: "Ala Carte",
+                                            price: item.alaCarte!,
+                                            image: item.image || cat.image,
+                                            categoryId: cat.id,
+                                          })
+                                        }
                                       >
-                                        + Ala ₱{item.alaCarte}
+                                        + Ala {formatPhp(item.alaCarte)}
                                       </button>
                                     ) : null}
-                                    {item.withYangChao ? (
+                                    {item.withYangChao && canonical ? (
                                       <button
                                         type="button"
                                         className="taw-mini-add primary"
-                                        onClick={(e) => {
-                                          const card = e.currentTarget.closest(".taw-dish-card");
-                                          const src =
-                                            card?.querySelector(".taw-dish-photo-wrap") ??
-                                            e.currentTarget;
-                                          onAddToCart(
-                                            {
-                                              key: `${cat.id}-${item.name}-yc`,
-                                              name: `${item.name} w/ Yang Chao`,
-                                              detail: cat.name,
-                                              price: item.withYangChao!,
-                                              image: item.image || cat.image,
-                                              categoryId: cat.id,
-                                            },
-                                            src
-                                          );
-                                        }}
+                                        onClick={() =>
+                                          onAddToCart({
+                                            key: buildLanternCartKey(
+                                              canonical.id,
+                                              "with-yang-chao"
+                                            ),
+                                            name: canonical.name,
+                                            detail: "With Yang Chao",
+                                            price: item.withYangChao!,
+                                            image: item.image || cat.image,
+                                            categoryId: cat.id,
+                                          })
+                                        }
                                       >
-                                        + w/ YC ₱{item.withYangChao}
+                                        + w/ YC {formatPhp(item.withYangChao)}
                                       </button>
                                     ) : null}
                                   </div>
@@ -324,7 +368,11 @@ export function TakeAWokMenuBoard({
                                 <>
                                   <div>
                                     <div className="taw-dish-top">
-                                      <div className="taw-dish-name">
+                                      <button
+                                        type="button"
+                                        className="taw-dish-name text-left hover:underline"
+                                        onClick={inspectExactProduct}
+                                      >
                                         {item.name}
                                         {item.badge ? (
                                           <span
@@ -336,7 +384,7 @@ export function TakeAWokMenuBoard({
                                             {item.badge}
                                           </span>
                                         ) : null}
-                                      </div>
+                                      </button>
                                       <span className="taw-dish-price-tag">₱110–₱215</span>
                                     </div>
                                     <p className="taw-dish-desc" style={{ marginTop: "4px" }}>
@@ -347,48 +395,42 @@ export function TakeAWokMenuBoard({
                                     {(
                                       [
                                         {
-                                          sz: "2",
+                                          optId: "2pcs-garlic-rice",
                                           label: "2pc ₱110",
-                                          name: "Wings 2 pcs w/ Garlic Rice",
+                                          detail: "2 pcs w/ Garlic Rice",
                                           price: 110,
                                           primary: false,
                                         },
                                         {
-                                          sz: "4",
+                                          optId: "4pcs",
                                           label: "4pc ₱150",
-                                          name: "Wings 4 pcs",
+                                          detail: "4 pcs",
                                           price: 150,
                                           primary: false,
                                         },
                                         {
-                                          sz: "6",
+                                          optId: "6pcs",
                                           label: "6pc ₱215",
-                                          name: "Wings 6 pcs",
+                                          detail: "6 pcs",
                                           price: 215,
                                           primary: true,
                                         },
                                       ] as const
                                     ).map((pack) => (
                                       <button
-                                        key={pack.sz}
+                                        key={pack.optId}
                                         type="button"
                                         className={cn("taw-mini-add", pack.primary && "primary")}
-                                        onClick={(e) => {
-                                          const card = e.currentTarget.closest(".taw-dish-card");
-                                          const src =
-                                            card?.querySelector(".taw-dish-photo-wrap") ??
-                                            e.currentTarget;
-                                          onAddToCart(
-                                            {
-                                              key: `w${pack.sz}-${item.name}`,
-                                              name: pack.name,
-                                              detail: item.name,
-                                              price: pack.price,
-                                              image: item.image || cat.image,
-                                              categoryId: cat.id,
-                                            },
-                                            src
-                                          );
+                                        onClick={() => {
+                                          if (!canonical) return;
+                                          onAddToCart({
+                                            key: buildLanternCartKey(canonical.id, pack.optId),
+                                            name: canonical.name,
+                                            detail: pack.detail,
+                                            price: pack.price,
+                                            image: item.image || cat.image,
+                                            categoryId: cat.id,
+                                          });
                                         }}
                                       >
                                         {pack.label}
@@ -400,7 +442,11 @@ export function TakeAWokMenuBoard({
                                 <>
                                   <div>
                                     <div className="taw-dish-top">
-                                      <div className="taw-dish-name">
+                                      <button
+                                        type="button"
+                                        className="taw-dish-name text-left hover:underline"
+                                        onClick={inspectExactProduct}
+                                      >
                                         {item.name}
                                         {item.badge ? (
                                           <span
@@ -412,8 +458,10 @@ export function TakeAWokMenuBoard({
                                             {item.badge}
                                           </span>
                                         ) : null}
-                                      </div>
-                                      <span className="taw-dish-price-tag">₱{item.price ?? 0}</span>
+                                      </button>
+                                      <span className="taw-dish-price-tag">
+                                        {formatPhp(item.price ?? 0)}
+                                      </span>
                                     </div>
                                     {item.description ? (
                                       <p className="taw-dish-desc" style={{ marginTop: "4px" }}>
@@ -424,7 +472,7 @@ export function TakeAWokMenuBoard({
                                   {item.flavors ? (
                                     <select
                                       className="taw-flavor-select"
-                                      aria-label={`Select flavor for ${item.name}`}
+                                      aria-label={`Select option for ${item.name}`}
                                       value={chosenFlavor}
                                       onChange={(e) =>
                                         setSelectedFlavors((prev) => ({
@@ -444,27 +492,28 @@ export function TakeAWokMenuBoard({
                                     <button
                                       type="button"
                                       className="taw-mini-add primary"
-                                      onClick={(e) => {
-                                        const card = e.currentTarget.closest(".taw-dish-card");
-                                        const src =
-                                          card?.querySelector(".taw-dish-photo-wrap") ??
-                                          e.currentTarget;
-                                        onAddToCart(
-                                          {
-                                            key: `${cat.id}-${item.name}-${chosenFlavor}`,
-                                            name: item.name,
-                                            detail: chosenFlavor
-                                              ? `${cat.name} · ${chosenFlavor}`
-                                              : cat.name,
-                                            price: item.price ?? 0,
-                                            image: item.image || cat.image,
-                                            categoryId: cat.id,
-                                          },
-                                          src
-                                        );
+                                      onClick={() => {
+                                        if (!canonical) return;
+                                        const optId = chosenFlavor
+                                          ? slugifyPart(chosenFlavor)
+                                          : isAddon
+                                            ? "addon"
+                                            : "regular";
+                                        onAddToCart({
+                                          key: buildLanternCartKey(canonical.id, optId),
+                                          name: canonical.name,
+                                          detail: chosenFlavor
+                                            ? `${cat.shortLabel} · ${chosenFlavor}`
+                                            : isAddon
+                                              ? `${cat.shortLabel} Add-On`
+                                              : cat.shortLabel,
+                                          price: item.price ?? 0,
+                                          image: item.image || cat.image,
+                                          categoryId: cat.id,
+                                        });
                                       }}
                                     >
-                                      + Add · ₱{item.price ?? 0}
+                                      + Add · {formatPhp(item.price ?? 0)}
                                     </button>
                                   </div>
                                 </>
