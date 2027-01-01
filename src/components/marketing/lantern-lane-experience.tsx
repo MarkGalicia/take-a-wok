@@ -224,10 +224,10 @@ export function LanternLaneExperience({
       s.mobile = s.W / s.H < 1.06;
       setIsTall(s.mobile);
       s.scale = s.mobile
-        ? Math.max(s.W / 1672, Math.min((s.W * 1.75) / 1672, (s.H * 0.73) / 941))
+        ? Math.max(s.W / 1672, Math.min((s.W * 1.75) / 1672, (s.H * 0.68) / 941))
         : Math.max(s.W / 1672, Math.min((s.W * 1.046) / 1672, s.H / 941));
       s.dy = s.mobile
-        ? s.H * 0.401 - 470 * s.scale
+        ? s.H * 0.345 - 470 * s.scale
         : s.H * 0.5 - (s.W / s.H > 2 ? 450 : 470) * s.scale;
       hall.style.transform = `translate3d(${s.W / 2 - 836 * s.scale}px, ${s.dy}px, 0) scale(${s.scale})`;
       panTable(false);
@@ -578,7 +578,7 @@ export function LanternLaneExperience({
         </div>
         <div className="ll-wash" ref={washRef} aria-hidden="true" />
 
-        {/* Scoped Controls Bar (Restrained: All kitchens / Full menu / Tray) */}
+        {/* Scoped Controls Bar (Restrained: Complete Menu badge / All kitchens / Full menu / Tray) */}
         <div className="ll-topbar">
           <div className="ll-topbar-group">
             {isAtOrWalkingToStation ? (
@@ -586,7 +586,9 @@ export function LanternLaneExperience({
                 <LayoutGrid className="h-4 w-4 text-[#f4cb7e]" aria-hidden="true" />
                 <span>All kitchens</span>
               </button>
-            ) : null}
+            ) : (
+              <span className="ll-overview-kicker">Complete Menu · 45 Items</span>
+            )}
           </div>
 
           <div className="ll-topbar-group">

@@ -441,7 +441,7 @@ export function TakeAWokCinema() {
     return (
       <section
         id="story"
-        className="relative flex min-h-[100svh] flex-col items-center justify-center bg-black px-4 pt-20 pb-12 text-center"
+        className="taw-snap-full relative flex min-h-[100svh] flex-col items-center justify-center bg-black px-4 pt-20 pb-12 text-center"
       >
         <div className="relative mx-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-[#E8BE66]/20 bg-black">
           <img
@@ -477,7 +477,7 @@ export function TakeAWokCinema() {
       id="story"
       ref={trackRef}
       aria-label="TAKE A WOK cinematic cooking story"
-      className="relative h-[480vh] bg-[#050302] md:h-[950vh]"
+      className="taw-snap-full relative h-[480vh] bg-[#050302] md:h-[950vh]"
     >
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#050302]">
         <canvas

@@ -11,14 +11,14 @@ export function MarketingHeader({ isAuthenticated = false }: MarketingHeaderProp
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-[#E8BE66]/15 bg-[#060403]/95 text-[#F7E3BA]">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6">
-        <div className="flex min-w-0 items-center gap-6 lg:gap-8">
+        <div className="flex min-w-0 items-center gap-4 lg:gap-8">
           <BrandLogo variant="cinema" />
-          <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
+          <nav aria-label="Primary" className="hidden items-center gap-4 md:flex lg:gap-6">
             {siteConfig.marketingNav.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="text-xs font-medium tracking-[0.12em] text-[#EED6A8]/75 uppercase transition-colors hover:text-[#FCF0CC]"
+                className="text-xs font-medium tracking-[0.12em] whitespace-nowrap text-[#EED6A8]/75 uppercase transition-colors hover:text-[#FCF0CC]"
               >
                 {item.label}
               </Link>

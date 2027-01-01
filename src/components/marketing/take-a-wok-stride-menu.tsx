@@ -628,7 +628,7 @@ export function TakeAWokStrideMenu() {
   const stormRef = React.useRef<HTMLDivElement | null>(null);
   const shopRef = React.useRef<HTMLElement | null>(null);
   const cardsRef = React.useRef<HTMLDivElement | null>(null);
-  const menuBoardRef = React.useRef<HTMLDivElement | null>(null);
+  const menuBoardRef = React.useRef<HTMLElement | null>(null);
   const rangeRef = React.useRef<HTMLElement | null>(null);
   const feastTabsRef = React.useRef<HTMLDivElement | null>(null);
   const thumbsRef = React.useRef<HTMLDivElement | null>(null);
@@ -723,7 +723,7 @@ export function TakeAWokStrideMenu() {
       }
       const board = menuBoardRef.current;
       if (board) {
-        const navH = window.innerWidth < 820 ? 58 : 72;
+        const navH = window.innerWidth < 820 ? 56 : 64;
         const top = Math.max(0, window.scrollY + board.getBoundingClientRect().top - navH);
         window.scrollTo({ top, behavior: "smooth" });
       }
@@ -2083,10 +2083,12 @@ export function TakeAWokStrideMenu() {
       window.__TAW_MENU_READY__ = true;
     };
 
+    const menuBoardEl = menuBoardRef.current;
     const sections = [
       { id: "flavors", el: flavorsEl },
       { id: "inside", el: insideEl },
       { id: "shop", el: shopEl },
+      ...(menuBoardEl ? [{ id: "shop", el: menuBoardEl }] : []),
       { id: "range", el: rangeEl },
     ];
 
@@ -2101,6 +2103,7 @@ export function TakeAWokStrideMenu() {
       const heroPinRect = flavorsPinEl.getBoundingClientRect();
       const inRect = insideEl.getBoundingClientRect();
       const shopRect = shopEl.getBoundingClientRect();
+      const boardRect = menuBoardEl ? menuBoardEl.getBoundingClientRect() : null;
       const rRect = rangeEl.getBoundingClientRect();
 
       // Critical visibility gates: keep cinema hero 100% unobstructed!
@@ -2108,8 +2111,11 @@ export function TakeAWokStrideMenu() {
       const ambientVisible =
         heroRect.top < vh && (heroRect.bottom > 0 || (inRect.top < vh && inRect.bottom > 0));
       const dockVisible = heroRect.top <= vh * 0.45 && rRect.bottom >= 80;
+      const inLanternView = Boolean(
+        boardRect && boardRect.top < vh * 0.65 && boardRect.bottom > vh * 0.35
+      );
 
-      trayFab.classList.toggle("visible", dockVisible);
+      trayFab.classList.toggle("visible", dockVisible && !inLanternView);
       mobileDock.classList.toggle("visible", dockVisible);
 
       let activeDockId = "flavors";
@@ -2429,7 +2435,7 @@ export function TakeAWokStrideMenu() {
       {/* Section 1: Hero 3D Arc (#flavors) with gentle mobile sticky dwell */}
       <section
         id="flavors"
-        className="taw-flavors"
+        className="taw-flavors taw-snap-full"
         ref={flavorsRef}
         aria-label="Interactive 3D menu showcase"
       >
@@ -2515,7 +2521,7 @@ export function TakeAWokStrideMenu() {
       {/* Section 2: 3-Step Interactive Pinned Showcase (#inside) */}
       <section
         id="inside"
-        className="taw-inside"
+        className="taw-inside taw-snap-full"
         ref={insideRef}
         aria-label="Inside the dish 3-step showcase"
       >
@@ -2619,12 +2625,12 @@ export function TakeAWokStrideMenu() {
         <div className="taw-storm" ref={stormRef} />
       </div>
 
-      {/* Section 3: TAW Lineup + Sticky Complete Visual Menu (#shop) */}
+      {/* Section 3: TAW Lineup (#shop) */}
       <section
         id="shop"
-        className="taw-shop"
+        className="taw-shop taw-snap-section"
         ref={shopRef}
-        aria-label="TAKE A WOK full visual menu"
+        aria-label="TAKE A WOK category lineup"
       >
         <div className="taw-shop-inner">
           <div className="taw-shop-top">
@@ -2634,33 +2640,35 @@ export function TakeAWokStrideMenu() {
               LINEUP
             </h2>
             <p className="taw-shop-cap">
-              Tap any category card to filter the visual menu or inspect its dishes in 3D — every
-              Yang Chao bowl, burger, wing glaze, snack, and refresher is pictured.
+              Tap any category card to walk straight into its kitchen in Lantern Lane below or
+              inspect its dishes in 3D — every Yang Chao bowl, burger, wing glaze, snack, and
+              refresher is pictured.
             </p>
           </div>
 
           <div className="taw-cards" ref={cardsRef} />
-
-          <div className="taw-menu-board" id="menuBoard" ref={menuBoardRef}>
-            <div className="taw-board-header">
-              <h3 className="taw-board-title">COMPLETE TAKE A WOK MENU</h3>
-              <span className="taw-board-hint">WALK INTO ANY KITCHEN BELOW · 45 ITEMS ↓</span>
-            </div>
-
-            <LanternLaneExperience
-              totalCartQty={totalCartQty}
-              onAddToCart={handleAddToCartWithQty}
-              onOpenTray={() => setTrayOpen(true)}
-              externalStationRequest={lanternStationReq}
-            />
-          </div>
         </div>
+      </section>
+
+      {/* Section 3B: Full-Viewport Responsive Lantern Lane 3D Walking Menu (#menuBoard) */}
+      <section
+        id="menuBoard"
+        className="taw-lantern-section taw-snap-section"
+        ref={menuBoardRef}
+        aria-label="Complete Take A Wok Menu — Lantern Lane 3D walking experience"
+      >
+        <LanternLaneExperience
+          totalCartQty={totalCartQty}
+          onAddToCart={handleAddToCartWithQty}
+          onOpenTray={() => setTrayOpen(true)}
+          externalStationRequest={lanternStationReq}
+        />
       </section>
 
       {/* Section 4: Build Your 3-Item TAW Feast (#range) */}
       <section
         id="range"
-        className="taw-range"
+        className="taw-range taw-snap-section"
         ref={rangeRef}
         aria-label="Build your 3-item TAW Feast"
       >

@@ -3,6 +3,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  --taw-nav-h: 64px;
+  --taw-dock-h: 0px;
   --background: #ffffff;
   --foreground: #0f172a;
   --surface: #f8fafc;
@@ -20,6 +22,18 @@
   --destructive-foreground: #ffffff;
   --success: #15803d;
   --warning: #b45309;
+}
+
+@media (max-width: 819px) {
+  :root {
+    --taw-dock-h: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 639px) {
+  :root {
+    --taw-nav-h: 56px;
+  }
 }
 
 .dark {
@@ -74,6 +88,14 @@
   html {
     color-scheme: light;
     overflow-x: clip;
+    scroll-snap-type: y proximity;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 
   html.dark {
@@ -98,6 +120,17 @@
 
 .font-display {
   font-family: var(--font-display);
+}
+
+/* Responsive full-page CSS scroll-snap helpers (zero interference with non-marketing pages) */
+.taw-snap-full {
+  scroll-snap-align: start;
+  scroll-margin-top: 0px;
+}
+
+.taw-snap-section {
+  scroll-snap-align: start;
+  scroll-margin-top: var(--taw-nav-h, 64px);
 }
 
 /* Native 2K brushed-gold lock-in: pixel-aligned cover on landscape, uncropped contain on portrait */
