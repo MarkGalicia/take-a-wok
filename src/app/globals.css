@@ -133,17 +133,23 @@
   scroll-margin-top: var(--taw-nav-h, 64px);
 }
 
-/* Native 2K brushed-gold lock-in: pixel-aligned cover on landscape, uncropped contain on portrait */
+/* Native 2K brushed-gold lock-in: pixel-aligned cover on widescreen (16:9),
+   and centered uncropped safe-zone framing on portrait phones & tablets (9:16) so
+   the 24K gold emblem + subtitle never overlap the Explore CTA or playback pill */
 .finale-logo-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   display: block;
 }
 
-@media (max-aspect-ratio: 4/3) {
+@media (max-aspect-ratio: 115/100) {
   .finale-logo-img {
     object-fit: contain;
+    padding-top: 24px;
+    padding-bottom: 108px;
+    background: #000000;
   }
 }
 
