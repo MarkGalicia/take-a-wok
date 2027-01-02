@@ -3,7 +3,13 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Flame, Menu, X } from "lucide-react";
+import { ChevronDown, Crown, Flame, IdCard, LogOut, Menu, User, X } from "lucide-react";
+import { TakeAWokSignInModal, type SignInTabRole } from "@/components/auth/take-a-wok-signin-modal";
+import {
+  onOpenTakeAWokSignInModal,
+  signOutTakeAWok,
+  useTakeAWokAccess,
+} from "@/lib/auth/take-a-wok-access";
 import { ROUTES } from "@/lib/constants/routes";
 import { cn } from "@/lib/utils/cn";
 import "./marketing-header.css";
@@ -138,6 +144,37 @@ export function MarketingHeader({ isAuthenticated = false }: MarketingHeaderProp
   const [activeId, setActiveId] = React.useState<string>("story");
   const [scrolled, setScrolled] = React.useState(false);
   const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const [authModalOpen, setAuthModalOpen] = React.useState(false);
+  const [authModalTab, setAuthModalTab] = React.useState<SignInTabRole>("customer");
+  const [accountMenuOpen, setAccountMenuOpen] = React.useState(false);
+  const tawSession = useTakeAWokAccess();
+
+  React.useEffect(() => {
+    return onOpenTakeAWokSignInModal((tab) => {
+      setDrawerOpen(false);
+      setAccountMenuOpen(false);
+      setAuthModalTab(tab ?? "customer");
+      setAuthModalOpen(true);
+    });
+  }, []);
+
+  const openSignIn = (e?: React.MouseEvent, tab: SignInTabRole = "customer") => {
+    if (e) e.preventDefault();
+    setDrawerOpen(false);
+    setAccountMenuOpen(false);
+    setAuthModalTab(tab);
+    setAuthModalOpen(true);
+  };
+
+  const handleSignOut = () => {
+    signOutTakeAWok();
+    setAccountMenuOpen(false);
+    setDrawerOpen(false);
+  };
+
+  const firstWord = tawSession?.displayName.split(" ")[0] ?? "Guest";
+  const isStaffOrOwner = tawSession?.role === "employee" || tawSession?.role === "admin";
+  const isCustomer = tawSession?.role === "customer";
 
   React.useEffect(() => {
     let rafId = 0;
@@ -260,12 +297,71 @@ export function MarketingHeader({ isAuthenticated = false }: MarketingHeaderProp
               ✦
             </span>
 
-            {isAuthenticated ? (
+            {isStaffOrOwner ? (
+              <Link href="/portal" className="taw-nav-link taw-nav-user-pill">
+                <span className="taw-nav-link-txt inline-flex items-center gap-1.5">
+                  {tawSession?.role === "admin" ? (
+                    <Crown className="h-3.5 w-3.5 text-[#FFE29C]" aria-hidden="true" />
+                  ) : (
+                    <IdCard className="h-3.5 w-3.5 text-[#FFE29C]" aria-hidden="true" />
+                  )}
+                  {tawSession?.role === "admin" ? "Owner" : "Staff"}
+                </span>
+              </Link>
+            ) : isCustomer ? (
+              <div className="taw-nav-user-wrap">
+                <button
+                  type="button"
+                  className="taw-nav-link taw-nav-user-pill"
+                  aria-expanded={accountMenuOpen}
+                  onClick={() => setAccountMenuOpen((v) => !v)}
+                >
+                  <span className="taw-nav-link-txt inline-flex items-center gap-1">
+                    <User className="h-3.5 w-3.5 text-[#FFE29C]" aria-hidden="true" />
+                    Hi, {firstWord}
+                    <ChevronDown className="h-3 w-3 opacity-80" aria-hidden="true" />
+                  </span>
+                </button>
+                {accountMenuOpen ? (
+                  <div className="taw-user-dropdown">
+                    <div className="taw-user-dd-head">
+                      <strong>{tawSession?.displayName}</strong>
+                      <span>
+                        {tawSession?.orderInfo.orderMode.toUpperCase()}
+                        {tawSession?.orderInfo.locationNote
+                          ? ` · ${tawSession.orderInfo.locationNote}`
+                          : ""}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="taw-user-dd-item"
+                      onClick={() => openSignIn(undefined, "customer")}
+                    >
+                      Edit Order Info
+                    </button>
+                    <button
+                      type="button"
+                      className="taw-user-dd-item is-danger"
+                      onClick={handleSignOut}
+                    >
+                      <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            ) : isAuthenticated ? (
               <Link href={ROUTES.dashboard} className="taw-nav-link">
                 <span className="taw-nav-link-txt">Dashboard</span>
               </Link>
             ) : (
-              <Link href={ROUTES.login} className="taw-nav-link">
+              <Link
+                href={ROUTES.login}
+                className="taw-nav-link"
+                data-nav-signin
+                onClick={(e) => openSignIn(e, "customer")}
+              >
                 <span className="taw-nav-link-txt">Sign in</span>
               </Link>
             )}
@@ -315,13 +411,31 @@ export function MarketingHeader({ isAuthenticated = false }: MarketingHeaderProp
             );
           })}
           <div className="taw-mob-drawer-foot">
-            <Link
-              href={isAuthenticated ? ROUTES.dashboard : ROUTES.login}
-              className="taw-nav-link"
-              onClick={() => setDrawerOpen(false)}
-            >
-              <span className="taw-nav-link-txt">{isAuthenticated ? "Dashboard" : "Sign in"}</span>
-            </Link>
+            {isStaffOrOwner ? (
+              <Link href="/portal" className="taw-nav-link" onClick={() => setDrawerOpen(false)}>
+                <span className="taw-nav-link-txt">
+                  {tawSession?.role === "admin" ? "Owner Portal" : "Staff Queue"}
+                </span>
+              </Link>
+            ) : isCustomer ? (
+              <button type="button" className="taw-nav-link" onClick={handleSignOut}>
+                <span className="taw-nav-link-txt">Sign Out ({firstWord})</span>
+              </button>
+            ) : (
+              <Link
+                href={isAuthenticated ? ROUTES.dashboard : ROUTES.login}
+                className="taw-nav-link"
+                data-mob-signin
+                onClick={(e) => {
+                  if (!isAuthenticated) openSignIn(e, "customer");
+                  else setDrawerOpen(false);
+                }}
+              >
+                <span className="taw-nav-link-txt">
+                  {isAuthenticated ? "Dashboard" : "Sign in"}
+                </span>
+              </Link>
+            )}
             <Link
               href="/#menuBoard"
               className="taw-nav-order-btn"
@@ -333,6 +447,13 @@ export function MarketingHeader({ isAuthenticated = false }: MarketingHeaderProp
           </div>
         </nav>
       ) : null}
+
+      <TakeAWokSignInModal
+        open={authModalOpen}
+        mode="overlay"
+        initialTab={authModalTab}
+        onClose={() => setAuthModalOpen(false)}
+      />
     </>
   );
 }

@@ -609,6 +609,89 @@
   gap: 10px;
 }
 
+.taw-nav-user-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.taw-nav-user-pill {
+  border: 1px solid rgba(242, 202, 116, 0.52);
+  background: rgba(54, 30, 12, 0.72);
+  color: #fff6df;
+  cursor: pointer;
+}
+
+.taw-nav-user-pill .taw-nav-link-txt {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.taw-user-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 70;
+  min-width: 210px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(242, 202, 116, 0.62);
+  background: linear-gradient(180deg, #1a120c 0%, #0a0705 100%);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.9);
+  font-family: var(--font-sans);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.taw-user-dd-head {
+  padding: 4px 8px 8px;
+  border-bottom: 1px solid rgba(232, 190, 102, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.taw-user-dd-head strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #fffbf2;
+}
+
+.taw-user-dd-head span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #ffe29c;
+}
+
+.taw-user-dd-item {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #f6ead4;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.taw-user-dd-item:hover {
+  background: rgba(232, 190, 102, 0.16);
+  color: #ffffff;
+}
+
+.taw-user-dd-item.is-danger {
+  color: #ffb8a8;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .taw-crest-fire-pulse,
   .taw-nav-link.active::after,
