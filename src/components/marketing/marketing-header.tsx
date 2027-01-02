@@ -45,11 +45,8 @@ function BrassLatticeOrnament({ side }: { side: "left" | "right" }) {
         </linearGradient>
       </defs>
 
-      {/* Recessed dark bronze backing */}
-      <path d="M0 0h88v12H44v48h44v12H0V0Z" fill="rgba(26, 17, 10, 0.92)" />
-      {/* Top & bottom brushed-gold corner bars aligned pixel-for-pixel with .taw-nav-rail */}
-      <path d="M0 0h88v2H2v68h86v2H0V0Z" fill={`url(#${gradId})`} />
-      <path d="M0 4h88v1H4v62h84v1H0V4Z" fill={`url(#${gradId})`} fillOpacity="0.65" />
+      {/* Recessed dark bronze backing inside the rails */}
+      <path d="M0 5h88v8H44v46h44v8H0V5Z" fill="rgba(22, 14, 8, 0.88)" />
       {/* Inner Chinese key-fret geometric lattice */}
       <path
         d="M8 9h42v3.5H11.5v47H50V63H8V9Zm8.5 8h25v3H19.5v32h22v3h-25V17Zm8.5 8h15v3H28v16h12v3H25V25Z"
@@ -207,7 +204,7 @@ export function MarketingHeader({ isAuthenticated = false }: MarketingHeaderProp
           </div>
 
           {/* Desktop Left Wing (Full-Span Balanced Cinzel Display Serif) */}
-          <nav aria-label="Primary left" className="taw-nav-wing">
+          <nav aria-label="Primary left" className="taw-nav-wing left">
             {LEFT_NAV.map((item, idx) => {
               const isActive = activeId === item.id;
               return (
@@ -226,20 +223,22 @@ export function MarketingHeader({ isAuthenticated = false }: MarketingHeaderProp
             })}
           </nav>
 
-          {/* Center Sculpted 24K Gold Lantern Pavilion Flame Crest */}
-          <Link href={ROUTES.home} className="taw-crest-link" aria-label="TAKE A WOK — Home">
-            <img
-              src="/brand/take-a-wok-crest.png"
-              alt="TAKE A WOK"
-              className="taw-crest-img"
-              width={294}
-              height={350}
-            />
-            <span className="taw-crest-fire-pulse" aria-hidden="true" />
-          </Link>
+          {/* Center Fixed-Height Slot -> Out-of-Flow Hanging 24K Pavilion Crest (Zero Row Stretch!) */}
+          <div className="taw-crest-slot">
+            <Link href={ROUTES.home} className="taw-crest-link" aria-label="TAKE A WOK — Home">
+              <img
+                src="/brand/take-a-wok-crest.png"
+                alt="TAKE A WOK"
+                className="taw-crest-img"
+                width={294}
+                height={350}
+              />
+              <span className="taw-crest-fire-pulse" aria-hidden="true" />
+            </Link>
+          </div>
 
           {/* Desktop Right Wing (Full-Span Balanced Serif + Beveled Ember Order CTA) */}
-          <nav aria-label="Primary right" className="taw-nav-wing">
+          <nav aria-label="Primary right" className="taw-nav-wing right">
             {RIGHT_NAV.map((item, idx) => {
               const isActive = activeId === item.id;
               return (
@@ -279,8 +278,8 @@ export function MarketingHeader({ isAuthenticated = false }: MarketingHeaderProp
 
           {/* Mobile Right: Order Pill */}
           <div className="taw-nav-mob-right">
-            <Link href="/#menuBoard" className="taw-nav-order-btn">
-              <Flame className="h-3 w-3 shrink-0 text-[#FFE5A3]" aria-hidden="true" />
+            <Link href="/#menuBoard" className="taw-nav-order-btn taw-mob-order-btn">
+              <Flame className="h-3.5 w-3.5 shrink-0 text-[#FFE5A3]" aria-hidden="true" />
               <span>Order</span>
             </Link>
           </div>

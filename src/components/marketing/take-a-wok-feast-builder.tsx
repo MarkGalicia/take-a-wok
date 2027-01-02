@@ -281,7 +281,22 @@ export function TakeAWokFeastBuilder({ onAddFeastToCart }: TakeAWokFeastBuilderP
                   <div className="taw-plate-ring" aria-hidden="true" />
 
                   <div className="taw-plate-slot-tag">
-                    {pick ? `${pick.name} · ₱${pick.price}` : `DISH ${idx + 1}`}
+                    {pick ? (
+                      <>
+                        <span className="taw-slot-dish-name">{pick.name}</span>
+                        <span className="taw-slot-dish-sep" aria-hidden="true">
+                          ·
+                        </span>
+                        <span className="taw-slot-dish-price">₱{pick.price}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="taw-slot-step-badge" aria-hidden="true">
+                          {idx + 1}
+                        </span>
+                        <span className="taw-slot-empty-title">DISH {idx + 1}</span>
+                      </>
+                    )}
                   </div>
                 </div>
               );
