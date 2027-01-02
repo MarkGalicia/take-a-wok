@@ -1,0 +1,464 @@
+/* ================================================================
+   TAKE A WOK — EMPLOYEE KITCHEN QUEUE & OWNER ADMIN PORTAL (/portal)
+   High-Legibility Plus Jakarta Sans UI + Monumental Cinzel Headers
+   Strict 60/30/10 Culinary Palette (Zero Arctic Blue, Zero Purple)
+================================================================ */
+
+.taw-portal-gate {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--taw-nav-h, 72px) + 36px) 16px 36px;
+  background:
+    radial-gradient(ellipse 65% 45% at 50% 0%, rgba(255, 138, 34, 0.14), transparent 72%), #070504;
+  font-family: var(--font-sans);
+}
+
+.taw-portal-gate-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 32px 26px;
+  border-radius: 20px;
+  border: 1.5px solid #f2ca74;
+  background: linear-gradient(180deg, #1a120c 0%, #0a0705 100%);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.9);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.taw-portal-gate-crest {
+  height: 78px;
+  width: auto;
+}
+
+.taw-portal-gate-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #fffbf2;
+}
+
+.taw-portal-gate-sub {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #eddcc2;
+}
+
+.taw-portal-gate-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.taw-portal-back-link {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffe29c;
+}
+
+/* Logged-in Operations Dashboard */
+.taw-portal-wrap {
+  min-height: 100dvh;
+  padding: calc(var(--taw-nav-h, 72px) + 38px) clamp(14px, 2.6vw, 34px) 64px;
+  background:
+    radial-gradient(ellipse 65% 32% at 50% 0%, rgba(255, 138, 34, 0.12), transparent 72%), #070504;
+  color: #fff8ec;
+  font-family: var(--font-sans);
+}
+
+.taw-portal-container {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.taw-portal-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(232, 190, 102, 0.28);
+}
+
+.taw-portal-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 202, 116, 0.56);
+  background: rgba(58, 32, 12, 0.8);
+  color: #ffe49e;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.taw-portal-role-badge.is-admin {
+  background: linear-gradient(135deg, #f5d27e, #c68b28);
+  color: #140b04;
+  border-color: #fff3cc;
+}
+
+.taw-portal-h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.4vw, 30px);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  color: #fffbf2;
+}
+
+.taw-portal-sub {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #e6d5ba;
+}
+
+.taw-portal-head-btns {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.taw-portal-btn-primary,
+.taw-portal-btn-gold,
+.taw-portal-btn-outline {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.taw-portal-btn-primary {
+  border: 1.5px solid #f2ca74;
+  background: linear-gradient(180deg, #df4524 0%, #a51c0a 100%);
+  color: #ffffff;
+}
+
+.taw-portal-btn-gold {
+  border: 1.5px solid #fff3cc;
+  background: linear-gradient(180deg, #f5d380 0%, #c68b28 100%);
+  color: #140b04;
+}
+
+.taw-portal-btn-outline {
+  border: 1px solid rgba(232, 190, 102, 0.45);
+  background: #15100c;
+  color: #fff6e4;
+}
+
+.taw-portal-btn-outline.is-danger {
+  border-color: rgba(214, 78, 48, 0.56);
+  color: #ffc2b4;
+}
+
+.taw-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.taw-kpi-card {
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(232, 190, 102, 0.34);
+  background: linear-gradient(180deg, #18110c 0%, #0e0906 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.taw-kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #e6d5ba;
+}
+
+.taw-kpi-val {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  color: #fffbf2;
+}
+
+.taw-kpi-note {
+  font-size: 12px;
+  color: #ffd978;
+}
+
+.taw-portal-panel {
+  padding: 20px;
+  border-radius: 18px;
+  border: 1px solid rgba(232, 190, 102, 0.32);
+  background: #120d09;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.taw-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.taw-panel-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: #fffbf2;
+}
+
+.taw-panel-desc {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #d8c6a8;
+}
+
+.taw-ticket-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+}
+
+.taw-ticket-card {
+  padding: 15px 16px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(232, 190, 102, 0.28);
+  background: #0a0705;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.taw-ticket-card.status-new {
+  border-color: rgba(244, 206, 122, 0.72);
+}
+
+.taw-ticket-card.status-firing {
+  border-color: rgba(255, 132, 34, 0.76);
+}
+
+.taw-ticket-card.status-ready {
+  border-color: rgba(128, 224, 184, 0.65);
+}
+
+.taw-ticket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.taw-ticket-id {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #ffe29c;
+}
+
+.taw-ticket-status {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  background: rgba(232, 190, 102, 0.16);
+  color: #ffe49e;
+}
+
+.taw-ticket-status.status-firing {
+  background: rgba(200, 50, 27, 0.34);
+  color: #ffd6c4;
+}
+
+.taw-ticket-status.status-ready {
+  background: rgba(36, 120, 102, 0.36);
+  color: #b4f5df;
+}
+
+.taw-ticket-status.status-completed {
+  background: rgba(255, 255, 255, 0.1);
+  color: #c8beae;
+}
+
+.taw-ticket-meta strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  color: #fffbf2;
+}
+
+.taw-ticket-meta span {
+  display: block;
+  font-size: 12.5px;
+  color: #e6d5ba;
+}
+
+.taw-ticket-items {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #f7ead4;
+}
+
+.taw-ticket-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(232, 190, 102, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.taw-ticket-price {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffd978;
+}
+
+.taw-ticket-time {
+  font-size: 11.5px;
+  color: #bfa98b;
+}
+
+.taw-ticket-action {
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid #f2ca74;
+  background: linear-gradient(180deg, #df4524 0%, #9c1808 100%);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.taw-ticket-action.is-done {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #cbbda8;
+  cursor: default;
+}
+
+.taw-admin-split {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .taw-admin-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.taw-stock-list,
+.taw-roster-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.taw-stock-row,
+.taw-roster-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(232, 190, 102, 0.2);
+  background: #0a0705;
+}
+
+.taw-stock-row img {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.taw-stock-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.taw-stock-meta strong,
+.taw-roster-row strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #fffbf2;
+}
+
+.taw-stock-meta span,
+.taw-roster-row span {
+  display: block;
+  font-size: 12px;
+  color: #d8c6a8;
+}
+
+.taw-stock-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #7be2ba;
+  background: rgba(36, 120, 102, 0.3);
+  color: #c2f8e3;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.taw-stock-pill.is-out {
+  border-color: #e47052;
+  background: rgba(168, 36, 16, 0.38);
+  color: #ffd6ca;
+}
+
+.taw-roster-id {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffd978;
+}

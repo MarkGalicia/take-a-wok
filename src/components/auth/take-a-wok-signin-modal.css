@@ -1,0 +1,1029 @@
+/* ================================================================
+   TAKE A WOK — OPTION 5: CENTERED FLOATING SANCTUARY MODAL
+   High-Legibility Plus Jakarta Sans UI + Monumental Cinzel Headers
+   Zero Wasted Desktop Space & Dead-Centered Mobile Presentation
+   Strict 60/30/10 Culinary Palette (Zero Arctic Blue, Zero Purple)
+================================================================ */
+
+.taw-auth-backdrop {
+  font-family: var(--font-sans);
+  color: #fff8ec;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 2vw, 24px);
+  box-sizing: border-box;
+}
+
+.taw-auth-backdrop.is-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(5, 3, 2, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: tawBackdropIn 0.24s ease-out both;
+}
+
+.taw-auth-backdrop.is-page {
+  position: relative;
+  min-height: calc(100dvh - var(--taw-nav-h, 72px));
+  padding-top: clamp(28px, 4vh, 48px);
+  padding-bottom: clamp(24px, 4vh, 44px);
+  overflow: hidden;
+  background: #070504;
+}
+
+.taw-auth-page-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.42) blur(4px);
+  transform: scale(1.04);
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes tawBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.taw-auth-modal {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 940px;
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  border-radius: 20px;
+  border: 2px solid #f2ca74;
+  background: linear-gradient(180deg, rgba(24, 16, 11, 0.98) 0%, rgba(10, 7, 5, 0.99) 100%);
+  box-shadow:
+    0 32px 84px rgba(0, 0, 0, 0.94),
+    0 0 46px rgba(255, 148, 38, 0.22),
+    inset 0 0 0 4px rgba(10, 7, 5, 0.92),
+    inset 0 0 0 5px rgba(232, 190, 102, 0.26);
+  padding: 28px 30px;
+  display: grid;
+  grid-template-columns: 356px minmax(0, 1fr);
+  gap: 28px;
+  animation: tawModalBloom 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes tawModalBloom {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Ornate Brass Corner Filigree (Exact Take A Wok Navbar DNA) */
+.taw-auth-corner {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+  z-index: 4;
+}
+.taw-auth-corner.tl {
+  top: 7px;
+  left: 7px;
+}
+.taw-auth-corner.tr {
+  top: 7px;
+  right: 7px;
+  transform: scaleX(-1);
+}
+.taw-auth-corner.bl {
+  bottom: 7px;
+  left: 7px;
+  transform: scaleY(-1);
+}
+.taw-auth-corner.br {
+  bottom: 7px;
+  right: 7px;
+  transform: scale(-1, -1);
+}
+
+.taw-auth-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 10;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(242, 202, 116, 0.62);
+  background: rgba(16, 11, 7, 0.94);
+  color: #ffe8ad;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.taw-auth-close:hover {
+  background: #c8321b;
+  border-color: #fff0c2;
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+/* ================================================================
+   LEFT COLUMN (Desktop >= 860px): Brand Value, Safe Guide & Guest Card
+================================================================ */
+.taw-auth-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding-right: 24px;
+  border-right: 1px solid rgba(232, 190, 102, 0.26);
+}
+
+.taw-auth-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.taw-auth-desk-crest {
+  height: 74px;
+  width: auto;
+  flex-shrink: 0;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.9));
+}
+
+.taw-auth-left-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  color: #fffbf2;
+}
+
+.taw-auth-left-sub {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #ffe29c;
+}
+
+.taw-auth-guide-box {
+  padding: 15px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(232, 190, 102, 0.34);
+  background: rgba(10, 7, 5, 0.88);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.taw-auth-guide-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffe29c;
+}
+
+.taw-auth-guide-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.48;
+  color: #f6ead4;
+}
+
+.taw-auth-guide-list strong {
+  color: #fff6df;
+  font-weight: 700;
+}
+
+.taw-auth-dish-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.taw-auth-dish-mini {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(232, 190, 102, 0.32);
+  background: #140e0a;
+}
+
+.taw-auth-dish-mini img {
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.taw-auth-dish-name {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fffbf2;
+  line-height: 1.2;
+}
+
+.taw-auth-dish-price {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #ffd978;
+}
+
+/* Bold, Engaging, High-Contrast "Just Hungry? Order as Guest" Card */
+.taw-guest-card {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1.5px solid #f2ca74;
+  background: linear-gradient(
+    125deg,
+    rgba(72, 41, 14, 0.94) 0%,
+    rgba(25, 14, 8, 0.98) 58%,
+    rgba(46, 20, 9, 0.95) 100%
+  );
+  color: #fffbf2;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.72),
+    0 0 20px rgba(242, 202, 116, 0.24),
+    inset 0 1px 0 rgba(255, 242, 198, 0.42);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+.taw-guest-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(255, 236, 178, 0.22), transparent);
+  animation: tawAuthSheen 4.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.taw-guest-card:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.07);
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.8),
+    0 0 28px rgba(242, 202, 116, 0.36);
+}
+
+.taw-guest-thumbs {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.taw-guest-thumbs img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #f4ce7a;
+}
+
+.taw-guest-thumbs img + img {
+  margin-left: -10px;
+}
+
+.taw-guest-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.taw-guest-copy strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #fff6de;
+}
+
+.taw-guest-copy span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #eddcc0;
+}
+
+.taw-guest-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f8da8e, #cf9430);
+  color: #140b04;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.taw-guest-mob-only {
+  display: none;
+}
+
+@keyframes tawAuthSheen {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
+  }
+  42%,
+  100% {
+    transform: translateX(300%) skewX(-24deg);
+  }
+}
+
+/* ================================================================
+   RIGHT COLUMN: Guided Stepper, Scalloped Role Plaques & Legible Form
+================================================================ */
+.taw-auth-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.taw-auth-mob-crest,
+.taw-auth-mob-head {
+  display: none;
+}
+
+/* 3-Step Visual Journey Stepper */
+.taw-auth-stepper {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(232, 190, 102, 0.34);
+  background: rgba(9, 6, 4, 0.92);
+}
+
+.taw-step-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.taw-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(232, 190, 102, 0.5);
+  color: #ffe29c;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.taw-step-item.active .taw-step-num,
+.taw-step-item.done .taw-step-num {
+  background: linear-gradient(135deg, #f8da8e, #c88d2c);
+  border-color: #fff3cc;
+  color: #140b04;
+  box-shadow: 0 0 12px rgba(244, 203, 126, 0.52);
+}
+
+.taw-step-text {
+  min-width: 0;
+}
+
+.taw-step-text strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: rgba(255, 248, 236, 0.72);
+}
+
+.taw-step-item.active .taw-step-text strong,
+.taw-step-item.done .taw-step-text strong {
+  color: #fffbf2;
+}
+
+.taw-step-text small {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 246, 228, 0.58);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.taw-step-item.active .taw-step-text small {
+  color: #ffe29c;
+}
+
+/* Ornate Scalloped 3-Role Plaque Switcher (Plus Jakarta Sans 800 for Maximum Readability!) */
+.taw-auth-roles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.taw-role-btn {
+  position: relative;
+  height: 44px;
+  border-radius: 9px;
+  border: 1px solid rgba(232, 190, 102, 0.34);
+  background: rgba(16, 11, 7, 0.92);
+  color: #ebdcc2;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.taw-role-btn:hover {
+  color: #fffbf2;
+  border-color: rgba(242, 202, 116, 0.65);
+}
+
+.taw-role-btn.active {
+  border-color: transparent;
+  background: transparent;
+  color: #ffffff;
+  font-weight: 800;
+  text-shadow: 0 0 12px rgba(255, 196, 82, 0.45);
+}
+
+.taw-auth-scallop {
+  position: absolute;
+  inset: -1px -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  z-index: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 12px rgba(255, 146, 36, 0.36));
+}
+
+.taw-role-btn-inner {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.taw-role-btn.active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  z-index: 4;
+  width: 8px;
+  height: 10px;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%;
+  background: radial-gradient(circle at 50% 66%, #fff8cb 0%, #ffa02b 45%, #d63214 96%);
+  box-shadow: 0 0 12px 2px rgba(255, 122, 24, 0.88);
+}
+
+/* Sign In / Create Account Tabs */
+.taw-mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid rgba(232, 190, 102, 0.24);
+}
+
+.taw-mode-tab {
+  position: relative;
+  padding: 6px 2px 9px;
+  border: none;
+  border-bottom: 2.5px solid transparent;
+  background: transparent;
+  color: rgba(255, 246, 228, 0.68);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.taw-mode-tab:hover {
+  color: #fffbf2;
+}
+
+.taw-mode-tab.active {
+  color: #ffffff;
+  border-bottom-color: #f4ce7a;
+}
+
+.taw-staff-note-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(232, 190, 102, 0.24);
+}
+
+.taw-staff-note-txt {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #fff6df;
+}
+
+.taw-demo-toggle {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 202, 116, 0.55);
+  background: rgba(242, 202, 116, 0.12);
+  color: #ffe49e;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.taw-demo-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 1px solid rgba(232, 190, 102, 0.34);
+  background: rgba(9, 6, 4, 0.88);
+}
+
+.taw-demo-chip {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(232, 190, 102, 0.22);
+  background: #17110c;
+  color: #fff6e4;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.taw-demo-chip:hover {
+  border-color: #f4ce7a;
+}
+
+.taw-demo-pass {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffd978;
+}
+
+/* Form Fields (15.5px-16px Ultra-Legible Inputs, Zero iOS Auto-Zoom!) */
+.taw-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.taw-auth-form.has-shake {
+  animation: tawErrorSway 0.36s ease-in-out;
+}
+
+@keyframes tawErrorSway {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  22% {
+    transform: translateX(-7px);
+  }
+  55% {
+    transform: translateX(6px);
+  }
+  80% {
+    transform: translateX(-3px);
+  }
+}
+
+.taw-step2-enter {
+  animation: tawStepSlide 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes tawStepSlide {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.taw-auth-error {
+  padding: 10px 13px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(224, 92, 58, 0.72);
+  background: rgba(68, 22, 14, 0.62);
+  color: #ffece4;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.taw-suggest-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.taw-suggest-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #f4ce7a;
+  background: rgba(244, 206, 122, 0.16);
+  color: #fff6de;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.taw-field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.taw-field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffe29c;
+}
+
+.taw-field-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f6ead4;
+}
+
+.taw-field-hint {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 246, 228, 0.72);
+}
+
+.taw-field-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(232, 190, 102, 0.44);
+  background: #090604;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  font-weight: 600;
+  outline: none;
+  box-sizing: border-box;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.taw-field-input::placeholder {
+  color: #b8a892;
+  font-weight: 500;
+}
+
+.taw-field-input:focus {
+  border-color: #f8d88a;
+  box-shadow:
+    0 0 0 3px rgba(248, 216, 138, 0.18),
+    0 0 18px rgba(255, 148, 38, 0.24);
+}
+
+.taw-pass-wrap {
+  position: relative;
+}
+
+.taw-pass-input {
+  padding-right: 46px;
+}
+
+.taw-pass-eye {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #ffe29c;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.taw-pass-eye:hover {
+  background: rgba(232, 190, 102, 0.14);
+}
+
+.taw-trust-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 190, 102, 0.28);
+  background: rgba(232, 190, 102, 0.08);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #f7ead4;
+  text-align: center;
+}
+
+/* Primary Blazing Ember CTA (Crisp Plus Jakarta Sans 800!) */
+.taw-submit-cta {
+  position: relative;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1.5px solid #f2ca74;
+  background: linear-gradient(180deg, #df4524 0%, #a51c0a 56%, #740f04 100%);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 232, 178, 0.22),
+    0 10px 26px rgba(176, 28, 10, 0.58);
+  transition:
+    transform 0.2s ease,
+    filter 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.taw-submit-cta:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.taw-submit-cta:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.taw-submit-cta.is-gold {
+  background: linear-gradient(180deg, #f3cd76 0%, #c68b28 100%);
+  color: #140b04;
+  border-color: #fff3cc;
+  box-shadow: 0 10px 26px rgba(198, 139, 40, 0.42);
+}
+
+/* Step 2 Welcome & Order Mode Picker */
+.taw-welcome-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(242, 202, 116, 0.48);
+  background: linear-gradient(135deg, rgba(64, 36, 14, 0.72), rgba(18, 12, 8, 0.92));
+}
+
+.taw-welcome-banner strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.taw-welcome-banner span {
+  display: block;
+  font-size: 13px;
+  color: #f4e5cc;
+}
+
+.taw-recovery-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px dashed #f4ce7a;
+  background: rgba(244, 206, 122, 0.12);
+  font-size: 13px;
+  color: #fff6e4;
+}
+
+.taw-recovery-pill strong {
+  font-family: var(--font-mono);
+  color: #ffe29c;
+}
+
+.taw-order-modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.taw-order-mode-btn {
+  height: 44px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(232, 190, 102, 0.34);
+  background: #120c08;
+  color: #ebdcc2;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.taw-order-mode-btn.active {
+  border-color: #f6d586;
+  background: linear-gradient(135deg, rgba(84, 46, 18, 0.88), rgba(26, 15, 8, 0.96));
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(246, 213, 134, 0.26);
+}
+
+/* ================================================================
+   MOBILE RESPONSIVE (< 860px) — DEAD-CENTERED SINGLE BRASS CARD!
+   ZERO WASTED UPPER SPACE, ZERO WASTED LOWER SPACE!
+================================================================ */
+@media (max-width: 859px) {
+  .taw-auth-backdrop {
+    padding: 16px 12px;
+  }
+
+  .taw-auth-modal {
+    max-width: 420px;
+    max-height: calc(100dvh - 32px);
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 46px 18px 18px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .taw-auth-left {
+    display: none;
+  }
+
+  .taw-auth-mob-crest {
+    display: block;
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 62px;
+    width: auto;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.92));
+  }
+
+  .taw-auth-mob-head {
+    display: block;
+    text-align: center;
+    margin-top: 24px;
+  }
+
+  .taw-auth-mob-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #fffbf2;
+  }
+
+  .taw-auth-mob-sub {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #ffe29c;
+  }
+
+  .taw-auth-right {
+    gap: 11px;
+  }
+
+  .taw-auth-stepper {
+    padding: 7px 9px;
+    gap: 4px;
+  }
+
+  .taw-step-text strong {
+    font-size: 11.5px;
+  }
+
+  .taw-step-text small {
+    display: none;
+  }
+
+  .taw-role-btn {
+    height: 40px;
+    font-size: 12.5px;
+  }
+
+  .taw-field-input {
+    height: 44px;
+    font-size: 16px;
+  }
+
+  .taw-guest-mob-only {
+    display: flex;
+    padding: 9px 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .taw-auth-backdrop.is-overlay,
+  .taw-auth-modal,
+  .taw-guest-card::after,
+  .taw-step2-enter,
+  .taw-auth-form.has-shake {
+    animation: none !important;
+  }
+}
