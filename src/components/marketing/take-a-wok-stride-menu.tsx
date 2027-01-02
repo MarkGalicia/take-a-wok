@@ -4,7 +4,6 @@ import * as React from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import {
-  FEAST_DISCOUNT_PHP,
   TAW_CATEGORIES,
   type TawBackCard,
   type TawCategory,
@@ -12,6 +11,7 @@ import {
 } from "@/lib/menu/take-a-wok-menu-data";
 import type { TawCartEntry } from "@/lib/menu/take-a-wok-cart-types";
 import { LanternLaneExperience } from "@/components/marketing/lantern-lane-experience";
+import { TakeAWokFeastBuilder } from "@/components/marketing/take-a-wok-feast-builder";
 import { TakeAWokOrderTray } from "@/components/marketing/take-a-wok-order-tray";
 import "./take-a-wok-stride-menu.css";
 
@@ -69,16 +69,6 @@ interface SlideTween {
   firedUI: boolean;
   dir: number;
   nextMod: number;
-}
-
-interface FeastDishPick {
-  id: string;
-  name: string;
-  price: number;
-  image: string;
-  catName: string;
-  accent: string;
-  glowRgb: string;
 }
 
 interface FlipTween {
@@ -629,18 +619,8 @@ export function TakeAWokStrideMenu() {
   const shopRef = React.useRef<HTMLElement | null>(null);
   const cardsRef = React.useRef<HTMLDivElement | null>(null);
   const menuBoardRef = React.useRef<HTMLElement | null>(null);
-  const rangeRef = React.useRef<HTMLElement | null>(null);
-  const feastTabsRef = React.useRef<HTMLDivElement | null>(null);
-  const thumbsRef = React.useRef<HTMLDivElement | null>(null);
-  const buyBtnRef = React.useRef<HTMLButtonElement | null>(null);
-  const buyLabelRef = React.useRef<HTMLSpanElement | null>(null);
-  const buyPriceRef = React.useRef<HTMLSpanElement | null>(null);
-  const feastClearBtnRef = React.useRef<HTMLButtonElement | null>(null);
   const trayFabRef = React.useRef<HTMLButtonElement | null>(null);
   const mobileDockRef = React.useRef<HTMLElement | null>(null);
-  const slot0Ref = React.useRef<HTMLDivElement | null>(null);
-  const slot1Ref = React.useRef<HTMLDivElement | null>(null);
-  const slot2Ref = React.useRef<HTMLDivElement | null>(null);
 
   const [cart, setCart] = React.useState<TawCartEntry[]>([]);
   const [trayOpen, setTrayOpen] = React.useState(false);
@@ -769,16 +749,9 @@ export function TakeAWokStrideMenu() {
     const stormEl = stormRef.current;
     const shopEl = shopRef.current;
     const cardsEl = cardsRef.current;
-    const rangeEl = rangeRef.current;
-    const feastTabsEl = feastTabsRef.current;
-    const thumbsEl = thumbsRef.current;
-    const buyBtn = buyBtnRef.current;
-    const buyLabel = buyLabelRef.current;
-    const buyPrice = buyPriceRef.current;
-    const feastClearBtn = feastClearBtnRef.current;
+    const rangeEl = document.getElementById("range");
     const trayFab = trayFabRef.current;
     const mobileDock = mobileDockRef.current;
-    const slotEls = [slot0Ref.current!, slot1Ref.current!, slot2Ref.current!];
 
     if (
       !root ||
@@ -820,12 +793,6 @@ export function TakeAWokStrideMenu() {
       !shopEl ||
       !cardsEl ||
       !rangeEl ||
-      !feastTabsEl ||
-      !thumbsEl ||
-      !buyBtn ||
-      !buyLabel ||
-      !buyPrice ||
-      !feastClearBtn ||
       !trayFab ||
       !mobileDock
     ) {
@@ -966,9 +933,6 @@ export function TakeAWokStrideMenu() {
     let cardPoke = { idx: -1, start: 0 };
     let hoverCardIdx = -1;
     let hoverTilt = { x: 0, y: 0 };
-    let feastSlots: Array<FeastDishPick | null> = [null, null, null];
-    let feastTouched = false;
-    let feastAutoFilled = false;
 
     window.__TAW_HERO_CARD_BOUNDS__ = null;
     window.__TAW_INSIDE_CARD_BOUNDS__ = null;
@@ -976,8 +940,6 @@ export function TakeAWokStrideMenu() {
     // Clear dynamic containers on mount (safe for React StrictMode double-mount)
     heroTopbar.querySelectorAll("[data-dynamic-tab]").forEach((el) => el.remove());
     cardsEl.innerHTML = "";
-    feastTabsEl.innerHTML = "";
-    thumbsEl.innerHTML = "";
     stormEl.innerHTML = "";
     inStage.dataset.step = "0";
 
@@ -1220,174 +1182,6 @@ export function TakeAWokStrideMenu() {
       cardEls.push(card);
       pkEls.push(pk);
     });
-
-    // Custom 37-Dish Feast Builder (choose ANY specific dish across all 5 categories!)
-    const feastTabBtns: HTMLButtonElement[] = [];
-    const dishThumbMap = new Map<string, HTMLElement>();
-
-    const makeFeastPick = (cat: TawCategory, dish: TawDrillItem): FeastDishPick => ({
-      id: dish.id,
-      name: dish.name,
-      price: dish.price,
-      image: dish.image,
-      catName: cat.shortLabel,
-      accent: cat.accent,
-      glowRgb: cat.glowRgb,
-    });
-
-    const syncFeastThumbCounts = () => {
-      dishThumbMap.forEach((badgeEl, dishId) => {
-        const c = feastSlots.filter((s) => s?.id === dishId).length;
-        badgeEl.classList.toggle("on", c > 0);
-        badgeEl.textContent = c === 1 ? "✓" : c > 1 ? String(c) : "";
-      });
-    };
-
-    const renderFeast = () => {
-      slotEls.forEach((slotEl, idx) => {
-        const pick = feastSlots[idx] ?? null;
-        slotEl.innerHTML = "";
-        if (!pick) {
-          slotEl.classList.remove("filled");
-          const emptyMark = document.createElement("div");
-          emptyMark.className = "taw-slot-x";
-          emptyMark.textContent = "+";
-          emptyMark.style.opacity = "0.45";
-          emptyMark.style.pointerEvents = "none";
-          slotEl.appendChild(emptyMark);
-        } else {
-          slotEl.classList.add("filled");
-          const card = document.createElement("div");
-          card.className = "taw-slot-card";
-          card.innerHTML = `
-            <img src="${pick.image}" alt="${pick.name}" />
-            <div class="taw-slot-caption">
-              <span class="taw-slot-cap-name">${pick.name}</span>
-              <span class="taw-slot-cap-price">₱${pick.price}</span>
-            </div>
-          `;
-          const rm = document.createElement("button");
-          rm.type = "button";
-          rm.className = "taw-slot-x";
-          rm.setAttribute("aria-label", `Remove ${pick.name}`);
-          rm.textContent = "×";
-          rm.onclick = () => {
-            feastTouched = true;
-            feastSlots[idx] = null;
-            renderFeast();
-          };
-          slotEl.appendChild(card);
-          slotEl.appendChild(rm);
-        }
-      });
-
-      syncFeastThumbCounts();
-
-      const filled = feastSlots.filter((s): s is FeastDishPick => s !== null);
-      const remaining = 3 - filled.length;
-      feastClearBtn.style.display = filled.length > 0 ? "inline-flex" : "none";
-
-      if (remaining > 0) {
-        buyBtn.disabled = true;
-        buyLabel.textContent = `Pick ${remaining} more`;
-        buyPrice.textContent = "";
-      } else {
-        const rawSum = filled.reduce((s, item) => s + item.price, 0);
-        const finalPrice = Math.max(0, rawSum - FEAST_DISCOUNT_PHP);
-        buyBtn.disabled = false;
-        buyLabel.textContent = "Add 3-Item Feast to Tray";
-        buyPrice.textContent = `₱${finalPrice} (Save ₱${FEAST_DISCOUNT_PHP})`;
-      }
-    };
-
-    const renderFeastCategoryDishes = (catIdx: number) => {
-      feastTabBtns.forEach((tb, i) => tb.classList.toggle("active", i === catIdx));
-      thumbsEl.innerHTML = "";
-      dishThumbMap.clear();
-      const cat = CATS[catIdx]!;
-      cat.drillItems.forEach((dish) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "taw-thumb";
-        btn.dataset.dishId = dish.id;
-        btn.style.setProperty("--c", cat.accent);
-        btn.innerHTML = `
-          <span class="taw-thumb-count" aria-hidden="true"></span>
-          <span class="taw-thumb-box"><img src="${dish.image}" alt="${dish.name}" loading="lazy" /></span>
-          <span class="taw-thumb-name">${dish.name}<br/><span class="mono" style="color:#e8be66">₱${dish.price}</span></span>
-        `;
-        btn.onclick = () => {
-          feastTouched = true;
-          const emptyIdx = feastSlots.findIndex((s) => s === null);
-          if (emptyIdx === -1) return;
-          feastSlots[emptyIdx] = makeFeastPick(cat, dish);
-          root.style.setProperty("--taw-g", `rgba(${cat.glowRgb}, 0.56)`);
-          renderFeast();
-        };
-        thumbsEl.appendChild(btn);
-        dishThumbMap.set(dish.id, btn.querySelector<HTMLElement>(".taw-thumb-count")!);
-      });
-      syncFeastThumbCounts();
-    };
-
-    CATS.forEach((cat, i) => {
-      const tb = document.createElement("button");
-      tb.type = "button";
-      tb.className = "taw-feast-tab" + (i === 0 ? " active" : "");
-      tb.dataset.feastCat = cat.id;
-      tb.innerHTML = `<span>${cat.shortLabel}</span><span class="taw-filter-count">${cat.drillItems.length}</span>`;
-      tb.onclick = () => renderFeastCategoryDishes(i);
-      feastTabsEl.appendChild(tb);
-      feastTabBtns.push(tb);
-    });
-
-    feastClearBtn.onclick = () => {
-      feastTouched = true;
-      feastSlots = [null, null, null];
-      renderFeast();
-    };
-
-    renderFeastCategoryDishes(0);
-    renderFeast();
-
-    buyBtn.onclick = () => {
-      if (feastSlots.some((s) => s === null)) return;
-      const chosen = feastSlots as FeastDishPick[];
-      const rawSum = chosen.reduce((s, item) => s + item.price, 0);
-      const finalPrice = Math.max(0, rawSum - FEAST_DISCOUNT_PHP);
-      const names = chosen.map((item) => item.name).join(" + ");
-      chosen.forEach((item, k) => {
-        const src = slotEls[k]!.querySelector(".taw-slot-card") ?? slotEls[k]!;
-        flyToCart(
-          src,
-          item.image,
-          k === chosen.length - 1
-            ? () => {
-                addToCart({
-                  key: `feast-${Date.now()}`,
-                  name: "TAW 3-Item Feast Bundle",
-                  detail: names,
-                  price: finalPrice,
-                  image: chosen[0]!.image,
-                });
-              }
-            : null,
-          k * 120
-        );
-      });
-      window.setTimeout(() => {
-        feastSlots = [null, null, null];
-        renderFeast();
-        buyBtn.classList.add("added");
-        buyBtn.disabled = false;
-        buyLabel.textContent = "Feast Added to Tray ✓";
-        buyPrice.textContent = "";
-        window.setTimeout(() => {
-          buyBtn.classList.remove("added");
-          renderFeast();
-        }, 1600);
-      }, 80);
-    };
 
     // Storm Particles
     let seed = 29;
@@ -2123,8 +1917,9 @@ export function TakeAWokStrideMenu() {
       const inLanternView = Boolean(
         boardRect && boardRect.top < vh * 0.65 && boardRect.bottom > vh * 0.35
       );
+      const inFeastView = rRect.top < vh * 0.65 && rRect.bottom > vh * 0.35;
 
-      trayFab.classList.toggle("visible", dockVisible && !inLanternView);
+      trayFab.classList.toggle("visible", dockVisible && !inLanternView && !inFeastView);
       mobileDock.classList.toggle("visible", dockVisible);
 
       let activeDockId = "flavors";
@@ -2227,27 +2022,6 @@ export function TakeAWokStrideMenu() {
         sp.el.style.height = `${baseSz}px`;
         sp.el.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${sc.toFixed(3)}) rotate(${(sp.spin * s).toFixed(1)}deg)`;
         sp.el.style.opacity = op.toFixed(3);
-      }
-
-      // Auto-fill 3-item Feast with 3 specific popular dishes (replaceable in 1 tap!)
-      if (!feastAutoFilled && !feastTouched && rRect.top < vh * 0.72) {
-        feastAutoFilled = true;
-        const starterPicks = [
-          makeFeastPick(CATS[0]!, CATS[0]!.drillItems[0]!), // SIOMAI
-          makeFeastPick(CATS[1]!, CATS[1]!.drillItems[1]!), // CHEESE BURGER
-          makeFeastPick(CATS[4]!, CATS[4]!.drillItems[0]!), // STRAWBERRY SODA
-        ];
-        starterPicks.forEach((pick, k) => {
-          window.setTimeout(
-            () => {
-              if (disposed || feastTouched) return;
-              feastSlots[k] = pick;
-              root.style.setProperty("--taw-g", `rgba(${pick.glowRgb}, 0.56)`);
-              renderFeast();
-            },
-            220 + k * 150
-          );
-        });
       }
 
       glCanvas.style.visibility = glReady && menuActive ? "visible" : "hidden";
@@ -2672,60 +2446,8 @@ export function TakeAWokStrideMenu() {
         />
       </section>
 
-      {/* Section 4: Build Your 3-Item TAW Feast (#range) */}
-      <section
-        id="range"
-        className="taw-range taw-snap-section"
-        ref={rangeRef}
-        aria-label="Build your 3-item TAW Feast"
-      >
-        <div className="taw-range-grid">
-          <div>
-            <h2 className="taw-range-head">
-              BUILD YOUR
-              <br />
-              <span className="taw-num-box">3</span> FEAST &amp;
-              <br />
-              SAVE ₱25
-            </h2>
-            <p className="taw-range-sub">
-              Pick ANY three specific dishes across all 37 TAKE A WOK favorites — Yang Chao,
-              Burgers, Wings, Crispy Snacks, or Drinks — and save ₱25 on your custom bundle.
-            </p>
-
-            <div
-              className="taw-feast-tabs"
-              ref={feastTabsRef}
-              role="tablist"
-              aria-label="Choose feast dish category"
-            />
-
-            <div className="taw-thumbs" ref={thumbsRef} />
-
-            <div className="taw-feast-actions">
-              <button type="button" className="taw-buy-btn" ref={buyBtnRef} disabled>
-                <span ref={buyLabelRef}>Pick 3 more</span>
-                <span className="mono" ref={buyPriceRef} style={{ opacity: 0.78 }} />
-              </button>
-              <button
-                type="button"
-                className="taw-feast-clear"
-                ref={feastClearBtnRef}
-                style={{ display: "none" }}
-              >
-                Clear All
-              </button>
-            </div>
-          </div>
-
-          <div className="taw-glow-stage">
-            <div className="taw-glow-orb" />
-            <div className="taw-slot" data-slot="0" ref={slot0Ref} />
-            <div className="taw-slot" data-slot="1" ref={slot1Ref} />
-            <div className="taw-slot" data-slot="2" ref={slot2Ref} />
-          </div>
-        </div>
-      </section>
+      {/* Section 4: 3D Marble Counter Feast Builder (#range — Empty 0/3 Start + Hot/Cold VFX) */}
+      <TakeAWokFeastBuilder onAddFeastToCart={(item) => handleAddToCartWithQty(item, 1)} />
 
       {/* Full-Screen Interactive Order Tray, Paper Receipt & Packing Theater */}
       <TakeAWokOrderTray
