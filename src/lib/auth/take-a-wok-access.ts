@@ -79,8 +79,15 @@ export interface TawPortalOrderTicket {
   itemsSummary: string;
   totalPhp: number;
   isFeastBundle: boolean;
-  status: "new" | "firing" | "ready" | "completed";
+  status: "new" | "firing" | "ready" | "completed" | "declined";
   createdAtLabel: string;
+  phone?: string;
+  kitchenNote?: string;
+  approvedBy?: string;
+  approvedAtLabel?: string;
+  declineReason?: string;
+  savingsPhp?: number;
+  itemCount?: number;
 }
 
 const ACCOUNTS_KEY = "taw_access_accounts_v1";
@@ -88,6 +95,7 @@ const SESSION_KEY = "taw_access_session_v1";
 const TICKETS_KEY = "taw_portal_tickets_v1";
 const SOLD_OUT_KEY = "taw_portal_sold_out_v1";
 const ACCESS_EVENT = "taw:access-changed";
+export const TICKETS_EVENT = "taw:tickets-changed";
 const OPEN_MODAL_EVENT = "taw:open-signin-modal";
 
 const DEFAULT_ORDER_INFO: TawOrderInfo = {
@@ -420,9 +428,65 @@ export function savePortalTickets(tickets: TawPortalOrderTicket[]): void {
   if (!isBrowser()) return;
   try {
     window.localStorage.setItem(TICKETS_KEY, JSON.stringify(tickets));
+    window.dispatchEvent(new CustomEvent(TICKETS_EVENT));
   } catch {
     // Ignore storage errors
   }
+}
+
+export function getPortalTicketById(ticketId: string): TawPortalOrderTicket | null {
+  if (!ticketId) return null;
+  const tickets = getPortalTickets();
+  return tickets.find((t) => t.id === ticketId) ?? null;
+}
+
+export function submitTrayOrderTicket(ticket: TawPortalOrderTicket): TawPortalOrderTicket {
+  const existing = getPortalTickets().filter((t) => t.id !== ticket.id);
+  savePortalTickets([ticket, ...existing]);
+  return ticket;
+}
+
+export function updatePortalTicketStatus(
+  ticketId: string,
+  status: TawPortalOrderTicket["status"],
+  extra?: { approvedBy?: string; approvedAtLabel?: string; declineReason?: string }
+): TawPortalOrderTicket[] {
+  const current = getPortalTickets();
+  const next = current.map((t) => {
+    if (t.id !== ticketId) return t;
+    return {
+      ...t,
+      status,
+      ...(extra?.approvedBy !== undefined ? { approvedBy: extra.approvedBy } : {}),
+      ...(extra?.approvedAtLabel !== undefined ? { approvedAtLabel: extra.approvedAtLabel } : {}),
+      ...(extra?.declineReason !== undefined ? { declineReason: extra.declineReason } : {}),
+      ...(status === "firing" ? { declineReason: undefined } : {}),
+    };
+  });
+  savePortalTickets(next);
+  return next;
+}
+
+export function usePortalTicket(ticketId: string | null): TawPortalOrderTicket | null {
+  const [ticket, setTicket] = React.useState<TawPortalOrderTicket | null>(null);
+
+  React.useEffect(() => {
+    if (!ticketId) {
+      const clearId = window.requestAnimationFrame(() => setTicket(null));
+      return () => window.cancelAnimationFrame(clearId);
+    }
+    const sync = () => setTicket(getPortalTicketById(ticketId));
+    const initId = window.requestAnimationFrame(sync);
+    window.addEventListener(TICKETS_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.cancelAnimationFrame(initId);
+      window.removeEventListener(TICKETS_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, [ticketId]);
+
+  return ticketId ? ticket : null;
 }
 
 export function getSoldOutDishIds(): string[] {
