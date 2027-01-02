@@ -89,6 +89,7 @@ export function TakeAWokCinema() {
   const trackRef = React.useRef<HTMLElement | null>(null);
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const finaleRef = React.useRef<HTMLDivElement | null>(null);
+  const heroIntroRef = React.useRef<HTMLDivElement | null>(null);
   const hintRef = React.useRef<HTMLDivElement | null>(null);
   const exploreCueRef = React.useRef<HTMLAnchorElement | null>(null);
   const controlsRef = React.useRef<HTMLDivElement | null>(null);
@@ -320,6 +321,12 @@ export function TakeAWokCinema() {
         const cueVisible = u >= (isPortrait ? 0.87 : 0.985);
         exploreCueRef.current.style.opacity = cueVisible ? "1" : "0";
         exploreCueRef.current.style.pointerEvents = cueVisible ? "auto" : "none";
+      }
+
+      if (heroIntroRef.current) {
+        const introFade = clamp(1 - (u - 0.004) / 0.03, 0, 1);
+        heroIntroRef.current.style.opacity = introFade.toFixed(3);
+        heroIntroRef.current.style.pointerEvents = introFade > 0.15 ? "auto" : "none";
       }
 
       if (hintRef.current) {
@@ -569,35 +576,60 @@ export function TakeAWokCinema() {
           Frames 0%
         </div>
 
-        {/* Bottom-left subtle scroll cue */}
+        {/* Above-the-fold Hero Value Prop & Direct Menu CTA (fades cleanly by 3.5% scroll so film stays pure) */}
         <div
-          ref={hintRef}
-          className="pointer-events-none absolute bottom-20 left-4 z-30 flex items-center gap-2 rounded-full bg-[#050302]/65 px-3 py-1 text-[11px] font-medium tracking-[0.16em] text-[#F7E3BA]/85 uppercase backdrop-blur-sm transition-opacity duration-500 sm:bottom-6 sm:left-6 sm:bg-transparent sm:px-0 sm:py-0 sm:backdrop-blur-none"
+          ref={heroIntroRef}
+          className="pointer-events-none absolute inset-x-0 top-[68px] bottom-[66px] z-20 flex flex-col items-center justify-between px-4 text-center transition-opacity duration-300 sm:top-24 sm:bottom-20"
         >
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#E8BE66]" />
-          <span>Scroll to cook · 0% → 100%</span>
+          <div className="max-w-2xl space-y-2 rounded-2xl bg-gradient-to-b from-[#070504]/80 via-[#070504]/55 to-transparent px-4 py-3 sm:space-y-3">
+            <p className="font-mono text-[10px] font-bold tracking-[0.22em] text-[#E8BE66] uppercase sm:text-xs">
+              420°C Wok-Fired Kitchen · From ₱30
+            </p>
+            <h1 className="font-display text-3xl leading-[1.08] font-bold tracking-[0.04em] text-[#FFF7E8] drop-shadow-[0_6px_22px_rgba(0,0,0,0.9)] sm:text-5xl lg:text-6xl">
+              Smoky Yang Chao, Burgers &amp; Wings
+            </h1>
+            <p className="mx-auto max-w-md text-xs leading-relaxed text-[#FBF3E4]/88 sm:text-sm">
+              Scroll to watch the wok fire — or jump straight into our 45-dish interactive menu.
+            </p>
+          </div>
+
+          <div className="pointer-events-auto flex flex-col items-center gap-2.5">
+            <a
+              href="#menuBoard"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[#FFD48C]/50 bg-gradient-to-r from-[#C8321B] to-[#961608] px-7 py-2.5 text-xs font-extrabold tracking-[0.1em] whitespace-nowrap text-[#FFF9EF] uppercase shadow-[0_12px_30px_rgba(150,22,8,0.55)] transition hover:from-[#D63920] hover:to-[#A81C0C] sm:min-h-[48px] sm:px-8 sm:text-sm"
+            >
+              Order Now · 45 Dishes →
+            </a>
+            <div
+              ref={hintRef}
+              className="pointer-events-none flex items-center gap-2 rounded-full bg-[#070504]/72 px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.16em] text-[#E8BE66]/92 uppercase backdrop-blur-sm transition-opacity duration-300"
+            >
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#E8BE66]" />
+              <span>Scroll to cook · 0% → 100%</span>
+            </div>
+          </div>
         </div>
 
         {/* Bottom-center post-finale continuation cue */}
         <a
           ref={exploreCueRef}
           href="#flavors"
-          className="absolute bottom-[66px] left-1/2 z-30 inline-flex min-h-[40px] -translate-x-1/2 items-center gap-2 rounded-full border border-[#E8BE66]/55 bg-[#080503]/92 px-5 py-2 text-xs font-semibold tracking-[0.14em] whitespace-nowrap text-[#F7E3BA] uppercase backdrop-blur-md transition-opacity duration-500 hover:border-[#E8BE66] hover:bg-[#E8BE66]/15 sm:bottom-[74px] sm:min-h-[44px] lg:bottom-6"
+          className="absolute bottom-[66px] left-1/2 z-30 inline-flex min-h-[40px] -translate-x-1/2 items-center gap-2 rounded-full border border-[#FFD48C]/50 bg-gradient-to-r from-[#C8321B] to-[#961608] px-5 py-2 text-xs font-bold tracking-[0.12em] whitespace-nowrap text-[#FFF9EF] uppercase shadow-[0_10px_28px_rgba(150,22,8,0.5)] transition-opacity duration-500 hover:from-[#D63920] hover:to-[#A81C0C] sm:bottom-[74px] sm:min-h-[44px] lg:bottom-6"
           style={{ opacity: 0, pointerEvents: "none" }}
         >
           Explore the 3D Menu
-          <ArrowDown className="h-3.5 w-3.5 text-[#E8BE66]" aria-hidden="true" />
+          <ArrowDown className="h-3.5 w-3.5 text-[#FFE5A8]" aria-hidden="true" />
         </a>
 
         {/* Bottom-right compact obsidian-gold playback control pill */}
         <div
           ref={controlsRef}
-          className="absolute right-3 bottom-3 left-3 z-30 flex items-center justify-between gap-2.5 rounded-full border border-[#E8BE66]/35 bg-[#0A0705]/85 px-2.5 py-1.5 text-xs font-semibold text-[#F7E3BA] backdrop-blur-md transition-opacity duration-300 sm:right-6 sm:bottom-5 sm:left-auto sm:justify-start sm:px-3.5"
+          className="absolute right-3 bottom-3 left-3 z-30 flex items-center justify-between gap-2.5 rounded-full border border-[#E8BE66]/30 bg-[#15100C]/90 px-2.5 py-1.5 text-xs font-semibold text-[#F7E3BA] backdrop-blur-md transition-opacity duration-300 sm:right-6 sm:bottom-5 sm:left-auto sm:justify-start sm:px-3.5"
         >
           <button
             type="button"
             onClick={handleTogglePlay}
-            className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[#E8BE66] px-3.5 py-1.5 text-xs font-bold text-[#0A0705] transition hover:bg-[#F5D383] sm:min-h-[34px]"
+            className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[#E8BE66]/50 bg-[#1E1611] px-3.5 py-1.5 text-xs font-bold text-[#F6CF77] transition hover:bg-[#E8BE66]/15 sm:min-h-[34px]"
           >
             {playState === "playing" ? (
               <>

@@ -27,6 +27,10 @@
   .ll-section {
     border-radius: 16px;
   }
+  /* Mobile bottom dock already displays live Tray counter cleanly beneath Lantern Lane */
+  .ll-topbar [data-ll-tray] {
+    display: none;
+  }
 }
 
 .ll-section.ll-still *,

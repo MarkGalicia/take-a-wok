@@ -215,9 +215,14 @@
   z-index: 25;
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 4px 16px;
-  max-width: calc(100vw - 20px);
+  justify-content: center;
+  gap: 16px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 190, 102, 0.22);
+  background: rgba(21, 16, 12, 0.88);
+  backdrop-filter: blur(12px);
+  max-width: calc(100vw - 16px);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -432,11 +437,11 @@
 
 .taw-cta-gold {
   min-height: 40px;
-  padding: 0 20px;
+  padding: 0 22px;
   border-radius: 999px;
-  border: none;
-  background: var(--taw-gold);
-  color: #090604;
+  border: 1px solid rgba(255, 212, 140, 0.48);
+  background: linear-gradient(120deg, #c8321b, #961608);
+  color: #fff9ef;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -446,7 +451,7 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  box-shadow: 0 8px 24px rgba(232, 190, 102, 0.22);
+  box-shadow: 0 10px 26px rgba(150, 22, 8, 0.48);
   transition:
     background 0.2s ease,
     transform 0.2s var(--taw-ease);
@@ -454,7 +459,7 @@
 }
 
 .taw-cta-gold:hover {
-  background: #f6d586;
+  background: linear-gradient(120deg, #d63920, #a81c0c);
   transform: translateY(-1px);
 }
 
@@ -865,11 +870,10 @@
 
 .taw-card {
   position: relative;
-  height: clamp(316px, 26vw, 392px);
-  border-radius: 20px;
-  padding: 18px 12px 14px;
-  background: linear-gradient(165deg, color-mix(in srgb, var(--c) 32%, #140d0a) 0%, #0a0705 88%);
-  border: 1px solid rgba(232, 190, 102, 0.24);
+  border-radius: 18px;
+  padding: 12px 12px 14px;
+  background: #15100c;
+  border: 1px solid rgba(232, 190, 102, 0.22);
   transform-style: preserve-3d;
   transition:
     transform 0.25s var(--taw-ease),
@@ -879,47 +883,44 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 8px;
 }
 
 .taw-card:hover {
-  border-color: rgba(232, 190, 102, 0.68);
+  border-color: rgba(232, 190, 102, 0.65);
 }
 
 .taw-card.selected {
-  box-shadow: 0 0 0 2px var(--taw-gold);
+  border-color: var(--taw-gold);
+  box-shadow: 0 0 0 1.5px rgba(232, 190, 102, 0.45);
 }
 
 .taw-card-name {
+  margin-top: 2px;
   font-family: var(--taw-font-serif);
   font-weight: 700;
-  font-size: clamp(15px, 1.35vw, 18px);
-  letter-spacing: 0.08em;
+  font-size: clamp(14px, 1.25vw, 17px);
+  letter-spacing: 0.06em;
   color: var(--taw-gold-bright);
   text-align: center;
   line-height: 1.15;
-  transform: translateZ(20px);
 }
 
 .taw-card-price {
-  margin-top: 4px;
   font-family: var(--taw-font-mono);
   font-size: 10.5px;
   letter-spacing: 0.06em;
   color: var(--taw-gold);
-  transform: translateZ(20px);
 }
 
 .taw-card .taw-pk {
   position: relative;
-  margin-top: 12px;
-  width: min(74%, 162px);
-  aspect-ratio: 1 / 1.44;
-  border-radius: 13px;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 12px;
   overflow: hidden;
-  transform: translateZ(30px);
-  box-shadow: 0 16px 28px rgba(0, 0, 0, 0.55);
-  border: 1px solid rgba(232, 190, 102, 0.48);
-  background: #080503;
+  border: 1px solid rgba(232, 190, 102, 0.24);
+  background: #070504;
 }
 
 .taw-card .taw-pk img {
@@ -929,25 +930,50 @@
   display: block;
 }
 
-.taw-stride-root.taw-gl-ready .taw-card.live .taw-pk {
-  visibility: hidden;
+.taw-card-foot {
+  margin-top: auto;
+  padding-top: 4px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.taw-walk-btn {
+  flex: 1 1 auto;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 50, 27, 0.65);
+  background: rgba(200, 50, 27, 0.18);
+  color: #ffe6e0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.taw-card.selected .taw-walk-btn,
+.taw-walk-btn:hover {
+  background: linear-gradient(120deg, #c8321b, #961608);
+  border-color: rgba(255, 212, 140, 0.48);
+  color: #fff9ef;
 }
 
 .taw-card .taw-add-btn {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
   border-radius: 999px;
-  border: 1.5px solid var(--taw-gold);
-  background: #0a0705;
+  border: 1px solid rgba(232, 190, 102, 0.45);
+  background: #0b0806;
   color: var(--taw-gold-bright);
-  font-size: 19px;
+  font-size: 17px;
   line-height: 1;
   display: grid;
   place-items: center;
-  transform: translateZ(42px);
   cursor: pointer;
   transition:
     transform 0.2s var(--taw-ease),
@@ -956,7 +982,7 @@
 }
 
 .taw-card .taw-add-btn:hover {
-  transform: translateZ(42px) scale(1.1);
+  transform: scale(1.06);
   background: var(--taw-gold);
   color: #090604;
 }
@@ -2097,12 +2123,15 @@
   }
   .taw-cat-strip {
     top: 58px;
-    gap: 14px;
-    padding: 3px 12px;
+    gap: 8px;
+    padding: 4px 10px;
+    width: calc(100vw - 16px);
+    justify-content: space-between;
   }
   .taw-cat-tab {
-    font-size: 10.5px;
-    padding: 4px 2px 6px;
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    padding: 4px 2px 5px;
   }
   .taw-edge-arrow {
     width: 32px;
@@ -2177,32 +2206,33 @@
     display: none;
   }
   .taw-card {
-    flex: 0 0 54vw;
-    max-width: 196px;
-    height: 258px;
-    padding: 13px 10px 10px;
-    border-radius: 18px;
+    flex: 0 0 56vw;
+    max-width: 204px;
+    padding: 10px 10px 12px;
+    border-radius: 16px;
     scroll-snap-align: center;
+    gap: 6px;
   }
   .taw-card-name {
-    font-size: 14px;
-    letter-spacing: 0.06em;
+    font-size: 13px;
+    letter-spacing: 0.05em;
   }
   .taw-card-price {
     font-size: 9.5px;
-    margin-top: 3px;
   }
   .taw-card .taw-pk {
-    margin-top: 10px;
-    width: 108px;
+    width: 100%;
+    aspect-ratio: 4 / 4;
     border-radius: 10px;
   }
+  .taw-walk-btn {
+    min-height: 30px;
+    font-size: 10px;
+  }
   .taw-card .taw-add-btn {
-    right: 10px;
-    bottom: 10px;
-    width: 32px;
-    height: 32px;
-    font-size: 17px;
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
   }
   .taw-lantern-section {
     height: calc(100svh - var(--taw-nav-h, 56px));
