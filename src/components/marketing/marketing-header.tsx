@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import * as React from "react";
@@ -25,16 +26,113 @@ const RIGHT_NAV = [
 const ALL_SECTIONS = ["story", "flavors", "menuBoard", "range", "feedback"] as const;
 
 function BrassLatticeOrnament({ side }: { side: "left" | "right" }) {
+  const gradId = side === "left" ? "tawBrassGradL" : "tawBrassGradR";
   return (
-    <svg viewBox="0 0 54 52" className={cn("taw-nav-lattice", side)} fill="none" aria-hidden="true">
+    <svg
+      viewBox="0 0 88 72"
+      preserveAspectRatio="none"
+      className={cn("taw-nav-lattice", side)}
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="88" y2="72" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#8E611B" />
+          <stop offset="28%" stopColor="#F4D387" />
+          <stop offset="50%" stopColor="#FFF4D2" />
+          <stop offset="76%" stopColor="#C99133" />
+          <stop offset="100%" stopColor="#6F4A12" />
+        </linearGradient>
+      </defs>
+
+      {/* Recessed dark bronze backing */}
+      <path d="M0 0h88v12H44v48h44v12H0V0Z" fill="rgba(26, 17, 10, 0.92)" />
+      {/* Top & bottom brushed-gold corner bars aligned pixel-for-pixel with .taw-nav-rail */}
+      <path d="M0 0h88v2H2v68h86v2H0V0Z" fill={`url(#${gradId})`} />
+      <path d="M0 4h88v1H4v62h84v1H0V4Z" fill={`url(#${gradId})`} fillOpacity="0.65" />
+      {/* Inner Chinese key-fret geometric lattice */}
       <path
-        d="M2 4h32v10H14v8h14v8H14v8h20v10H2V4Z"
-        stroke="#E8BE66"
-        strokeWidth="1.5"
-        strokeOpacity="0.82"
+        d="M8 9h42v3.5H11.5v47H50V63H8V9Zm8.5 8h25v3H19.5v32h22v3h-25V17Zm8.5 8h15v3H28v16h12v3H25V25Z"
+        fill={`url(#${gradId})`}
+        fillOpacity="0.92"
       />
-      <path d="M8 10h20v2H10v28h18v2H8V10Zm10 14h24v4H18v-4Z" fill="#E8BE66" fillOpacity="0.24" />
-      <rect x="20" y="18" width="12" height="16" stroke="#F4CE7C" strokeWidth="1.2" />
+      {/* Vertical interlock bars */}
+      <path
+        d="M22.5 12.5h3v10h-3v-10Zm0 37h3v10h-3v-10Zm11.5-28h3v29h-3v-29Zm-26 13h19v3H8v-3Z"
+        fill={`url(#${gradId})`}
+        fillOpacity="0.9"
+      />
+    </svg>
+  );
+}
+
+function ActivePlaqueFrame() {
+  return (
+    <svg
+      viewBox="0 0 220 44"
+      preserveAspectRatio="none"
+      className="taw-active-plaque-svg"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient
+          id="tawPlaqueGold"
+          x1="0"
+          y1="0"
+          x2="220"
+          y2="44"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#B88128" />
+          <stop offset="28%" stopColor="#F5D384" />
+          <stop offset="50%" stopColor="#FFF5D4" />
+          <stop offset="72%" stopColor="#E4B358" />
+          <stop offset="100%" stopColor="#9A681B" />
+        </linearGradient>
+        <linearGradient
+          id="tawPlaqueBg"
+          x1="0"
+          y1="0"
+          x2="0"
+          y2="44"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="rgba(72, 38, 16, 0.86)" />
+          <stop offset="55%" stopColor="rgba(30, 16, 8, 0.94)" />
+          <stop offset="100%" stopColor="rgba(54, 24, 9, 0.92)" />
+        </linearGradient>
+      </defs>
+      {/* Outer scalloped/notched gold frame */}
+      <path
+        d="M14 2H206C206 9 211 14 218 14V30C211 30 206 35 206 42H14C14 35 9 30 2 30V14C9 14 14 9 14 2Z"
+        fill="url(#tawPlaqueBg)"
+        stroke="url(#tawPlaqueGold)"
+        strokeWidth="2"
+      />
+      {/* Inset hairline bevel */}
+      <path
+        d="M17.5 5.5H202.5C203.2 11.2 207.8 15.8 214.5 16.5V27.5C207.8 28.2 203.2 32.8 202.5 38.5H17.5C16.8 32.8 12.2 28.2 5.5 27.5V16.5C12.2 15.8 16.8 11.2 17.5 5.5Z"
+        stroke="rgba(255, 232, 168, 0.42)"
+        strokeWidth="0.9"
+      />
+    </svg>
+  );
+}
+
+function CornerBracket({ pos }: { pos: "tl" | "tr" | "bl" | "br" }) {
+  return (
+    <svg
+      viewBox="0 0 28 28"
+      className={cn("taw-drawer-corner", pos)}
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M2 2h22v3H5v19H2V2Zm6 6h12v2.5H10.5V20H8V8Zm6 6h5v2h-3v3h-2v-5Z"
+        fill="#E8BE66"
+        fillOpacity="0.9"
+      />
     </svg>
   );
 }
@@ -86,6 +184,10 @@ export function MarketingHeader({ isAuthenticated = false }: MarketingHeaderProp
   return (
     <>
       <header className={cn("taw-nav-header", scrolled && "scrolled")}>
+        <div className="taw-nav-rail top" aria-hidden="true" />
+        <div className="taw-nav-rail bottom" aria-hidden="true" />
+        <div className="taw-nav-hearth-flare" aria-hidden="true" />
+
         <BrassLatticeOrnament side="left" />
         <BrassLatticeOrnament side="right" />
 
@@ -106,114 +208,54 @@ export function MarketingHeader({ isAuthenticated = false }: MarketingHeaderProp
 
           {/* Desktop Left Wing (Full-Span Balanced Cinzel Display Serif) */}
           <nav aria-label="Primary left" className="taw-nav-wing">
-            {LEFT_NAV.map((item, idx) => (
-              <React.Fragment key={item.id}>
-                {idx > 0 ? (
-                  <span className="taw-nav-diamond" aria-hidden="true">
-                    ✦
-                  </span>
-                ) : null}
-                <Link
-                  href={item.href}
-                  className={cn("taw-nav-link", activeId === item.id && "active")}
-                >
-                  {item.label}
-                </Link>
-              </React.Fragment>
-            ))}
+            {LEFT_NAV.map((item, idx) => {
+              const isActive = activeId === item.id;
+              return (
+                <React.Fragment key={item.id}>
+                  {idx > 0 ? (
+                    <span className="taw-nav-diamond" aria-hidden="true">
+                      ✦
+                    </span>
+                  ) : null}
+                  <Link href={item.href} className={cn("taw-nav-link", isActive && "active")}>
+                    {isActive ? <ActivePlaqueFrame /> : null}
+                    <span className="taw-nav-link-txt">{item.label}</span>
+                  </Link>
+                </React.Fragment>
+              );
+            })}
           </nav>
 
-          {/* Center Sculpted 24K Gold Lantern Pavilion Flame Medallion */}
+          {/* Center Sculpted 24K Gold Lantern Pavilion Flame Crest */}
           <Link href={ROUTES.home} className="taw-crest-link" aria-label="TAKE A WOK — Home">
-            <svg viewBox="0 0 140 22" className="taw-crest-roof" fill="none" aria-hidden="true">
-              <defs>
-                <linearGradient
-                  id="tawRoofGold"
-                  x1="0"
-                  y1="0"
-                  x2="140"
-                  y2="22"
-                  gradientUnits="userSpaceOnUse"
-                >
-                  <stop offset="0%" stopColor="#A97422" />
-                  <stop offset="30%" stopColor="#F8DC94" />
-                  <stop offset="50%" stopColor="#FFF4D2" />
-                  <stop offset="70%" stopColor="#E8BE66" />
-                  <stop offset="100%" stopColor="#9A661A" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M4 17C24 14 44 6 70 2c26 4 46 12 66 15l-4 4c-20-2-39-7-62-10-23 3-42 8-62 10l-4-4Z"
-                fill="url(#tawRoofGold)"
-              />
-            </svg>
-
-            <span className="taw-crest-flame-wrap" aria-hidden="true">
-              <svg viewBox="0 0 36 28" className="taw-crest-flame" fill="none">
-                <defs>
-                  <linearGradient
-                    id="tawCrestFlame"
-                    x1="18"
-                    y1="2"
-                    x2="18"
-                    y2="21"
-                    gradientUnits="userSpaceOnUse"
-                  >
-                    <stop offset="0%" stopColor="#FFF7C8" />
-                    <stop offset="45%" stopColor="#FFA52F" />
-                    <stop offset="100%" stopColor="#CF2E12" />
-                  </linearGradient>
-                  <linearGradient
-                    id="tawCrestWok"
-                    x1="6"
-                    y1="20"
-                    x2="30"
-                    y2="26"
-                    gradientUnits="userSpaceOnUse"
-                  >
-                    <stop offset="0%" stopColor="#FFE8AE" />
-                    <stop offset="50%" stopColor="#E8BE66" />
-                    <stop offset="100%" stopColor="#9A661A" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M18 2c2.8 3.6 6.4 6.2 6.4 10.6 0 3.7-2.9 6.6-6.4 6.6s-6.4-2.9-6.4-6.6c0-2.4 1-4.5 2.4-6.5.2 2.2 1.5 3.4 2.7 3.7-.7-2.9.2-5.4 1.3-7.8Z"
-                  fill="url(#tawCrestFlame)"
-                />
-                <path
-                  d="M7 20.5h22c-1.1 3.7-5.4 6.2-11 6.2s-9.9-2.5-11-6.2Z"
-                  fill="url(#tawCrestWok)"
-                />
-                <path
-                  d="M27.2 20.5 33 17.6"
-                  stroke="#F8D88A"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>
-
-            <span className="taw-crest-word-top">TAKE A</span>
-            <span className="taw-crest-word-bot">WOK</span>
+            <img
+              src="/brand/take-a-wok-crest.png"
+              alt="TAKE A WOK"
+              className="taw-crest-img"
+              width={294}
+              height={350}
+            />
+            <span className="taw-crest-fire-pulse" aria-hidden="true" />
           </Link>
 
-          {/* Desktop Right Wing (Full-Span Balanced Serif + Blazing Ember Order CTA) */}
+          {/* Desktop Right Wing (Full-Span Balanced Serif + Beveled Ember Order CTA) */}
           <nav aria-label="Primary right" className="taw-nav-wing">
-            {RIGHT_NAV.map((item, idx) => (
-              <React.Fragment key={item.id}>
-                {idx > 0 ? (
-                  <span className="taw-nav-diamond" aria-hidden="true">
-                    ✦
-                  </span>
-                ) : null}
-                <Link
-                  href={item.href}
-                  className={cn("taw-nav-link", activeId === item.id && "active")}
-                >
-                  {item.label}
-                </Link>
-              </React.Fragment>
-            ))}
+            {RIGHT_NAV.map((item, idx) => {
+              const isActive = activeId === item.id;
+              return (
+                <React.Fragment key={item.id}>
+                  {idx > 0 ? (
+                    <span className="taw-nav-diamond" aria-hidden="true">
+                      ✦
+                    </span>
+                  ) : null}
+                  <Link href={item.href} className={cn("taw-nav-link", isActive && "active")}>
+                    {isActive ? <ActivePlaqueFrame /> : null}
+                    <span className="taw-nav-link-txt">{item.label}</span>
+                  </Link>
+                </React.Fragment>
+              );
+            })}
 
             <span className="taw-nav-diamond" aria-hidden="true">
               ✦
@@ -221,16 +263,16 @@ export function MarketingHeader({ isAuthenticated = false }: MarketingHeaderProp
 
             {isAuthenticated ? (
               <Link href={ROUTES.dashboard} className="taw-nav-link">
-                Dashboard
+                <span className="taw-nav-link-txt">Dashboard</span>
               </Link>
             ) : (
               <Link href={ROUTES.login} className="taw-nav-link">
-                Sign in
+                <span className="taw-nav-link-txt">Sign in</span>
               </Link>
             )}
 
             <Link href="/#menuBoard" className="taw-nav-order-btn">
-              <Flame className="h-3.5 w-3.5 shrink-0 text-[#FFE29A]" aria-hidden="true" />
+              <Flame className="h-3.5 w-3.5 shrink-0 text-[#FFE5A3]" aria-hidden="true" />
               <span>Order Menu</span>
             </Link>
           </nav>
@@ -238,13 +280,11 @@ export function MarketingHeader({ isAuthenticated = false }: MarketingHeaderProp
           {/* Mobile Right: Order Pill */}
           <div className="taw-nav-mob-right">
             <Link href="/#menuBoard" className="taw-nav-order-btn">
-              <Flame className="h-3 w-3 shrink-0 text-[#FFE29A]" aria-hidden="true" />
+              <Flame className="h-3 w-3 shrink-0 text-[#FFE5A3]" aria-hidden="true" />
               <span>Order</span>
             </Link>
           </div>
         </div>
-
-        <div className="taw-nav-glow-line" aria-hidden="true" />
       </header>
 
       {/* Mobile Brass-Framed Cinzel Serif Slide-Down Drawer */}
@@ -254,30 +294,41 @@ export function MarketingHeader({ isAuthenticated = false }: MarketingHeaderProp
           aria-label="Mobile navigation"
           className="taw-mob-drawer md:hidden"
         >
-          {[...LEFT_NAV, ...RIGHT_NAV].map((item) => (
-            <Link
-              key={item.id}
-              href={item.href}
-              className={cn("taw-mob-drawer-link", activeId === item.id && "active")}
-              onClick={() => setDrawerOpen(false)}
-            >
-              {item.label}
-            </Link>
-          ))}
+          <CornerBracket pos="tl" />
+          <CornerBracket pos="tr" />
+          <CornerBracket pos="bl" />
+          <CornerBracket pos="br" />
+
+          {[...LEFT_NAV, ...RIGHT_NAV].map((item, idx) => {
+            const isActive = activeId === item.id;
+            return (
+              <React.Fragment key={item.id}>
+                {idx > 0 ? <span className="taw-mob-drawer-div" aria-hidden="true" /> : null}
+                <Link
+                  href={item.href}
+                  className={cn("taw-mob-drawer-link", isActive && "active")}
+                  onClick={() => setDrawerOpen(false)}
+                >
+                  {isActive ? <ActivePlaqueFrame /> : null}
+                  <span className="taw-nav-link-txt">{item.label}</span>
+                </Link>
+              </React.Fragment>
+            );
+          })}
           <div className="taw-mob-drawer-foot">
             <Link
               href={isAuthenticated ? ROUTES.dashboard : ROUTES.login}
               className="taw-nav-link"
               onClick={() => setDrawerOpen(false)}
             >
-              {isAuthenticated ? "Dashboard" : "Sign in"}
+              <span className="taw-nav-link-txt">{isAuthenticated ? "Dashboard" : "Sign in"}</span>
             </Link>
             <Link
               href="/#menuBoard"
               className="taw-nav-order-btn"
               onClick={() => setDrawerOpen(false)}
             >
-              <Flame className="h-3.5 w-3.5 text-[#FFE29A]" aria-hidden="true" />
+              <Flame className="h-3.5 w-3.5 text-[#FFE5A3]" aria-hidden="true" />
               <span>Order Menu</span>
             </Link>
           </div>
