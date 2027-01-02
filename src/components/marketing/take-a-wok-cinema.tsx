@@ -29,13 +29,6 @@ const DEFAULT_MANIFEST: CinematicManifest = {
   format: "webp",
 };
 
-const MOBILE_STORY_ACTS = [
-  { until: 0.25, label: "01 · GOLDEN OIL" },
-  { until: 0.52, label: "02 · WOK VORTEX" },
-  { until: 0.74, label: "03 · 420°C FLAME TOSS" },
-  { until: 1.0, label: "04 · YANG CHAO BOWL" },
-] as const;
-
 interface MobileCameraShot {
   u: number;
   cx: number;
@@ -45,22 +38,27 @@ interface MobileCameraShot {
   rot: number;
 }
 
-// Smart-directed 9:16 portrait camera path across all 571 cooking frames:
-// expands edge-to-edge, dynamically shifts angles per cooking stage, and
-// crops out baked desktop side text while keeping wok flames & tosses centered.
+// Last pure liquid-gold-ribbon frame BEFORE the horizontal 16:9 letters appear (f-486 of 571).
+// Portrait maps 0%..86% scroll across f-000..f-486 so chopped horizontal letters NEVER appear,
+// then cross-dissolves directly from the swirling golden oil ring into the native 9:16 24K gold logo.
+const MOBILE_MAX_RAW_U = 0.852;
+
+// Smart-directed 9:16 portrait camera path across all cooking stages (f-000 -> f-486):
+// expands edge-to-edge, dynamically shifts angles per stage, crops baked desktop text cleanly,
+// and tilts the final liquid gold oil ribbon upright into the vertical 9:16 logo reveal.
 const MOBILE_CAMERA_KEYS: readonly MobileCameraShot[] = [
   { u: 0.0, cx: 0.5, cy: 0.48, fill: 1.0, zoom: 1.0, rot: 0 },
-  { u: 0.07, cx: 0.55, cy: 0.52, fill: 1.0, zoom: 1.1, rot: -1.5 },
-  { u: 0.14, cx: 0.5, cy: 0.56, fill: 1.0, zoom: 1.12, rot: 0 },
-  { u: 0.22, cx: 0.48, cy: 0.54, fill: 0.95, zoom: 1.04, rot: 2.2 },
-  { u: 0.3, cx: 0.48, cy: 0.52, fill: 0.97, zoom: 1.06, rot: -1.8 },
-  { u: 0.44, cx: 0.52, cy: 0.46, fill: 1.0, zoom: 1.04, rot: 1.4 },
+  { u: 0.07, cx: 0.55, cy: 0.54, fill: 1.0, zoom: 1.12, rot: -1.5 },
+  { u: 0.14, cx: 0.5, cy: 0.58, fill: 1.0, zoom: 1.14, rot: 0 },
+  { u: 0.21, cx: 0.49, cy: 0.63, fill: 1.0, zoom: 1.24, rot: 2.0 },
+  { u: 0.3, cx: 0.48, cy: 0.53, fill: 0.98, zoom: 1.08, rot: -1.8 },
+  { u: 0.44, cx: 0.52, cy: 0.47, fill: 1.0, zoom: 1.05, rot: 1.4 },
   { u: 0.54, cx: 0.54, cy: 0.53, fill: 0.98, zoom: 1.06, rot: -1.4 },
-  { u: 0.62, cx: 0.61, cy: 0.49, fill: 0.98, zoom: 1.08, rot: 1.8 },
-  { u: 0.7, cx: 0.6, cy: 0.49, fill: 0.98, zoom: 1.08, rot: -1.2 },
-  { u: 0.77, cx: 0.5, cy: 0.5, fill: 0.84, zoom: 1.0, rot: 0 },
-  { u: 0.86, cx: 0.52, cy: 0.5, fill: 0.96, zoom: 1.04, rot: 0 },
-  { u: 1.0, cx: 0.5, cy: 0.5, fill: 1.0, zoom: 1.0, rot: 0 },
+  { u: 0.62, cx: 0.61, cy: 0.5, fill: 0.98, zoom: 1.08, rot: 1.8 },
+  { u: 0.7, cx: 0.6, cy: 0.5, fill: 0.98, zoom: 1.08, rot: -1.2 },
+  { u: 0.76, cx: 0.5, cy: 0.5, fill: 0.84, zoom: 1.0, rot: 0 },
+  { u: 0.82, cx: 0.52, cy: 0.5, fill: 0.92, zoom: 1.02, rot: 22 },
+  { u: 0.852, cx: 0.5, cy: 0.5, fill: 0.96, zoom: 1.04, rot: 62 },
 ];
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -97,9 +95,6 @@ export function TakeAWokCinema() {
   const loaderRef = React.useRef<HTMLDivElement | null>(null);
   const scrubRef = React.useRef<HTMLInputElement | null>(null);
   const pctRef = React.useRef<HTMLSpanElement | null>(null);
-  const mobileActWrapRef = React.useRef<HTMLDivElement | null>(null);
-  const mobileActLabelRef = React.useRef<HTMLSpanElement | null>(null);
-  const lastMobileActRef = React.useRef(-1);
 
   const [reducedMotion, setReducedMotion] = React.useState(false);
   const [playState, setPlayState] = React.useState<"idle" | "playing" | "ended">("idle");
@@ -225,7 +220,7 @@ export function TakeAWokCinema() {
 
       const shot = sampleMobileCamera(frameU);
       const targetH = H * shot.fill;
-      const rotComp = 1 + Math.abs(shot.rot) * 0.025;
+      const rotComp = 1 + Math.min(0.18, Math.abs(shot.rot) * 0.012);
       const baseScale = Math.max(W / iw, targetH / ih) * shot.zoom * rotComp;
       const dw = iw * baseScale;
       const dh = ih * baseScale;
@@ -261,16 +256,20 @@ export function TakeAWokCinema() {
         ctx.fillRect(0, botEdge - feather - 2, W, feather + 4);
       }
 
-      // Subtle edge scrims for mobile navbar & bottom playback pill legibility
-      const topScrim = ctx.createLinearGradient(0, 0, 0, H * 0.13);
-      topScrim.addColorStop(0, "rgba(5, 3, 2, 0.78)");
-      topScrim.addColorStop(1, "rgba(5, 3, 2, 0)");
+      // Clean top vignette (deepens slightly during overhead vortex f-100..f-140 to hide baked top header text)
+      const vortexMask =
+        frameU >= 0.16 && frameU <= 0.26 ? Math.sin(((frameU - 0.16) / 0.1) * Math.PI) : 0;
+      const topScrimH = H * (0.14 + vortexMask * 0.12);
+      const topScrim = ctx.createLinearGradient(0, 0, 0, topScrimH);
+      topScrim.addColorStop(0, "rgba(0, 0, 0, 0.94)");
+      topScrim.addColorStop(0.55, `rgba(0, 0, 0, ${(0.28 + vortexMask * 0.62).toFixed(2)})`);
+      topScrim.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = topScrim;
-      ctx.fillRect(0, 0, W, H * 0.13);
+      ctx.fillRect(0, 0, W, topScrimH);
 
       const botScrim = ctx.createLinearGradient(0, H * 0.84, 0, H);
       botScrim.addColorStop(0, "rgba(5, 3, 2, 0)");
-      botScrim.addColorStop(1, "rgba(5, 3, 2, 0.84)");
+      botScrim.addColorStop(1, "rgba(5, 3, 2, 0.86)");
       ctx.fillStyle = botScrim;
       ctx.fillRect(0, H * 0.84, W, H * 0.16);
 
@@ -291,9 +290,10 @@ export function TakeAWokCinema() {
 
     const renderProgress = (u: number) => {
       const isPortrait = canvas.width / Math.max(1, canvas.height) < 1.15;
-      // On mobile portrait, map the 571 cooking frames over 0%..86% so 88%..100% acts as a
-      // dedicated full-screen 24K gold TAKE A WOK logo hold before entering the 3D menu.
-      const frameU = isPortrait ? clamp(u / 0.86, 0, 1) : u;
+      // On mobile portrait, map scroll 0%..86% cleanly across f-000..f-486 (pure cooking + liquid
+      // gold ribbon BEFORE horizontal text appears), then cross-dissolve directly into the
+      // native 9:16 vertical 24K brushed-gold TAKE A WOK logo held from 87%..100%.
+      const frameU = isPortrait ? clamp(u / 0.86, 0, 1) * MOBILE_MAX_RAW_U : u;
       const idx = Math.min(totalFrames - 1, Math.max(0, Math.round(frameU * (totalFrames - 1))));
       const img = findNearestLoaded(idx);
       const cameraMoved = isPortrait && Math.abs(frameU - lastDrawnU) > 0.0005;
@@ -303,24 +303,11 @@ export function TakeAWokCinema() {
         lastDrawnU = frameU;
       }
 
-      // Restrained mobile act pill (fades cleanly before vertical gold logo reveal)
-      if (mobileActWrapRef.current) {
-        const actFade = u >= 0.78 ? clamp(1 - (u - 0.78) / 0.05, 0, 1) : 1;
-        mobileActWrapRef.current.style.opacity = actFade.toFixed(3);
-      }
-      const actIdx = MOBILE_STORY_ACTS.findIndex((a) => frameU <= a.until);
-      const safeActIdx = actIdx === -1 ? MOBILE_STORY_ACTS.length - 1 : actIdx;
-      if (safeActIdx !== lastMobileActRef.current) {
-        lastMobileActRef.current = safeActIdx;
-        const act = MOBILE_STORY_ACTS[safeActIdx]!;
-        if (mobileActLabelRef.current) mobileActLabelRef.current.textContent = act.label;
-      }
-
       // Native 2K brushed-gold lock-in:
-      // Portrait morphs in over 82% -> 88% with a subtle 3D zoom-settle and holds through 100%.
+      // Portrait morphs in over 80% -> 87% with a subtle 3D zoom-settle and holds through 100%.
       // Desktop keeps exact pixel-aligned finaleStartU -> finaleFullU lock-in.
-      const fStart = isPortrait ? 0.82 : finaleStartU;
-      const fFull = isPortrait ? 0.88 : finaleFullU;
+      const fStart = isPortrait ? 0.8 : finaleStartU;
+      const fFull = isPortrait ? 0.87 : finaleFullU;
       const p = clamp((u - fStart) / Math.max(0.005, fFull - fStart), 0, 1);
       const op = smooth(p);
       if (finaleRef.current) {
@@ -330,7 +317,7 @@ export function TakeAWokCinema() {
       }
 
       if (exploreCueRef.current) {
-        const cueVisible = u >= (isPortrait ? 0.88 : 0.985);
+        const cueVisible = u >= (isPortrait ? 0.87 : 0.985);
         exploreCueRef.current.style.opacity = cueVisible ? "1" : "0";
         exploreCueRef.current.style.pointerEvents = cueVisible ? "auto" : "none";
       }
@@ -552,20 +539,6 @@ export function TakeAWokCinema() {
           className="block h-full w-full"
           aria-label="TAKE A WOK continuous 3D cooking experience"
         />
-
-        {/* Sleek mobile-only act pill tucked cleanly below navbar (fades out before gold logo) */}
-        <div
-          ref={mobileActWrapRef}
-          className="pointer-events-none absolute top-[62px] left-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-[#E8BE66]/35 bg-[#0A0705]/75 px-3 py-1 backdrop-blur-md transition-opacity duration-300 sm:hidden"
-        >
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#E8BE66]" />
-          <span
-            ref={mobileActLabelRef}
-            className="font-mono text-[10px] font-bold tracking-[0.14em] text-[#FCF0CC] uppercase"
-          >
-            {MOBILE_STORY_ACTS[0].label}
-          </span>
-        </div>
 
         {/* Native 2K Brushed 24K Gold Lock-In Layer (9:16 monumental portrait on phones, 16:9 on desktop) */}
         <div
