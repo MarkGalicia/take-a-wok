@@ -22,8 +22,8 @@ export const siteConfig = {
   marketingNav: [
     { label: "Story", href: "/#story" },
     { label: "3D Menu", href: "/#flavors" },
-    { label: "Full Menu", href: "/#menuBoard" },
-    { label: "Craft", href: "/#craft" },
+    { label: "Lantern Lane", href: "/#menuBoard" },
+    { label: "Feast", href: "/#range" },
     { label: "Feedback", href: "/#feedback" },
   ] satisfies NavItem[],
   legalNav: [

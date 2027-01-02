@@ -1,0 +1,942 @@
+/* ================================================================
+   TAKE A WOK — 3D MARBLE COUNTER FEAST (#range)
+   Single-screen responsive 3D chef counter (empty 0/3 start,
+   hot-food golden light beam + rising steam, cold-drink frosty mist)
+================================================================ */
+
+.taw-feast-section {
+  position: relative;
+  width: 100%;
+  height: calc(100svh - var(--taw-nav-h, 72px));
+  height: calc(100dvh - var(--taw-nav-h, 72px));
+  min-height: 500px;
+  padding: clamp(10px, 1.4dvh, 18px) clamp(10px, 1.6vw, 24px);
+  background: #060403;
+  border-top: 1px solid rgba(232, 190, 102, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  scroll-snap-stop: always;
+}
+
+@media (max-width: 819px) {
+  .taw-feast-section {
+    height: calc(100svh - var(--taw-nav-h, 60px));
+    height: calc(100dvh - var(--taw-nav-h, 60px));
+    min-height: 440px;
+    padding: 6px 8px calc(var(--taw-dock-h, 64px) + 8px);
+  }
+}
+
+.taw-feast-frame {
+  position: relative;
+  flex: 1 1 0;
+  width: 100%;
+  max-width: 1620px;
+  height: 100%;
+  min-height: 0;
+  container-type: size;
+  border-radius: 22px;
+  border: 1px solid rgba(232, 190, 102, 0.34);
+  background: #0a0705;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+@media (max-width: 819px) {
+  .taw-feast-frame {
+    border-radius: 16px;
+  }
+}
+
+/* Warm Lantern Bokeh Atmosphere Behind the 3D Marble Counter */
+.taw-feast-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle 140px at 14% 24%, rgba(214, 72, 24, 0.24), transparent 72%),
+    radial-gradient(circle 170px at 50% 18%, rgba(232, 168, 56, 0.2), transparent 72%),
+    radial-gradient(circle 150px at 86% 24%, rgba(206, 62, 22, 0.24), transparent 72%),
+    linear-gradient(180deg, #120b07 0%, #090604 42%, #060908 100%);
+}
+
+/* Top Compact Bar (Zero Bloated Paragraphs!) */
+.taw-feast-top {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: clamp(10px, 1.8cqh, 18px) clamp(14px, 2.2cqw, 28px) clamp(6px, 1cqh, 10px);
+  border-bottom: 1px solid rgba(232, 190, 102, 0.16);
+  background: linear-gradient(180deg, rgba(12, 8, 5, 0.92), rgba(10, 7, 5, 0.55));
+  flex-shrink: 0;
+}
+
+.taw-feast-title-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(6px, 1cqw, 12px);
+  min-width: 0;
+}
+
+.taw-feast-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(15px, min(2.4cqw, 3.6cqh), 28px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #fff6e4;
+  white-space: nowrap;
+}
+
+.taw-feast-save-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px clamp(8px, 1cqw, 12px);
+  border-radius: 999px;
+  background: linear-gradient(120deg, #f3cd7a, #d8a240);
+  color: #140b04;
+  font-family: var(--taw-font-mono, monospace);
+  font-size: clamp(9.5px, 1cqw, 11.5px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.taw-feast-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.taw-feast-counter-txt {
+  font-family: var(--taw-font-mono, monospace);
+  font-size: clamp(10px, 1.05cqw, 12px);
+  font-weight: 700;
+  color: rgba(251, 243, 228, 0.86);
+  white-space: nowrap;
+}
+
+.taw-feast-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.taw-feast-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(232, 190, 102, 0.55);
+  background: transparent;
+  transition: all 0.25s ease;
+}
+
+.taw-feast-dot.on {
+  background: #f4cb7e;
+  border-color: #fff3cc;
+  box-shadow: 0 0 10px rgba(244, 203, 126, 0.8);
+}
+
+.taw-feast-clear-mini {
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 190, 102, 0.36);
+  background: rgba(21, 16, 12, 0.85);
+  color: #f6cf77;
+  font-family: var(--taw-font-mono, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.taw-feast-clear-mini:hover {
+  border-color: #e8be66;
+  background: rgba(232, 190, 102, 0.16);
+}
+
+/* ================================================================
+   CENTER 3D EMERALD-OBSIDIAN MARBLE CHEF COUNTER STAGE
+================================================================ */
+.taw-marble-stage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: clamp(6px, 1.5cqh, 16px) clamp(10px, 2.6cqw, 36px) clamp(10px, 2.4cqh, 22px);
+  overflow: hidden;
+  perspective: 1100px;
+}
+
+/* 3D Perspective Veined Emerald-Charcoal Marble Countertop Slab */
+.taw-marble-slab {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: -14%;
+  height: 64%;
+  transform: rotateX(48deg);
+  transform-origin: center bottom;
+  background:
+    radial-gradient(ellipse 65% 40% at 50% 18%, rgba(232, 190, 102, 0.16), transparent 72%),
+    repeating-linear-gradient(
+      118deg,
+      rgba(255, 240, 200, 0.025) 0px,
+      rgba(255, 240, 200, 0.025) 2px,
+      transparent 2px,
+      transparent 34px
+    ),
+    repeating-linear-gradient(
+      -26deg,
+      rgba(56, 118, 92, 0.09) 0px,
+      rgba(232, 190, 102, 0.04) 3px,
+      transparent 3px,
+      transparent 48px
+    ),
+    linear-gradient(180deg, #16241f 0%, #0d1614 48%, #070b0a 100%);
+  border-top: 2px solid rgba(232, 190, 102, 0.42);
+  box-shadow:
+    inset 0 18px 42px rgba(0, 0, 0, 0.72),
+    0 -14px 48px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+/* Brass Counter Front Trim Line */
+.taw-marble-brass-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #5e3e12, #e8be66 30%, #fff1c2 50%, #e8be66 70%, #5e3e12);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+/* 3 Glowing Plate Ring Slots Across the Marble Counter */
+.taw-marble-slots {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 1120px;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 2.2cqw, 34px);
+  align-items: end;
+}
+
+.taw-plate-slot {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: clamp(4px, 1.2cqh, 12px);
+}
+
+/* Empty & Filled Glowing 3D Plate Ring on the Marble */
+.taw-plate-ring {
+  position: relative;
+  z-index: 1;
+  width: clamp(92px, min(25cqw, 36cqh), 240px);
+  height: clamp(34px, min(8.6cqw, 12.5cqh), 82px);
+  border-radius: 50%;
+  border: 2px solid rgba(232, 190, 102, 0.45);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(232, 190, 102, 0.14) 0%,
+    rgba(10, 16, 14, 0.45) 70%
+  );
+  box-shadow:
+    0 0 22px rgba(232, 190, 102, 0.2),
+    inset 0 0 18px rgba(232, 190, 102, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    background 0.35s ease;
+}
+
+.taw-plate-slot.next-empty .taw-plate-ring {
+  border-color: rgba(255, 224, 140, 0.92);
+  box-shadow:
+    0 0 28px rgba(255, 196, 82, 0.45),
+    inset 0 0 20px rgba(255, 204, 96, 0.28);
+  animation: tawRingInvite 2.2s ease-in-out infinite;
+}
+
+@keyframes tawRingInvite {
+  0%,
+  100% {
+    box-shadow:
+      0 0 22px rgba(255, 196, 82, 0.35),
+      inset 0 0 16px rgba(255, 204, 96, 0.2);
+  }
+  50% {
+    box-shadow:
+      0 0 38px rgba(255, 212, 104, 0.72),
+      inset 0 0 26px rgba(255, 224, 132, 0.38);
+  }
+}
+
+.taw-plate-slot.filled.hot .taw-plate-ring {
+  border-color: #ffe298;
+  box-shadow:
+    0 0 34px rgba(255, 152, 42, 0.52),
+    inset 0 0 22px rgba(255, 196, 82, 0.34);
+}
+
+.taw-plate-slot.filled.cold .taw-plate-ring {
+  border-color: rgba(232, 246, 255, 0.85);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(226, 244, 255, 0.24) 0%,
+    rgba(16, 24, 26, 0.5) 72%
+  );
+  box-shadow:
+    0 0 30px rgba(214, 238, 252, 0.42),
+    inset 0 0 20px rgba(235, 248, 255, 0.35);
+}
+
+.taw-plate-empty-label {
+  font-family: var(--taw-font-mono, monospace);
+  font-size: clamp(9px, 1.05cqw, 11px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(244, 203, 126, 0.78);
+}
+
+.taw-plate-slot-tag {
+  position: relative;
+  z-index: 3;
+  margin-top: clamp(4px, 0.9cqh, 8px);
+  font-family: var(--taw-font-mono, monospace);
+  font-size: clamp(9.5px, 1.05cqw, 11.5px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(251, 243, 228, 0.74);
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.taw-plate-slot.filled .taw-plate-slot-tag {
+  color: #fff6e4;
+}
+
+/* ================================================================
+   TELEPORT-DOWN LIGHT BEAM, HOT STEAM & COLD DRINK FROST VFX
+================================================================ */
+.taw-dish-land-wrap {
+  position: absolute;
+  z-index: 4;
+  bottom: clamp(34px, 6.8cqh, 58px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(86px, min(22cqw, 36cqh), 210px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+}
+
+/* Vertical Light Teleport Beam */
+.taw-feast-beam {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 96%;
+  height: clamp(120px, 34cqh, 260px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.taw-feast-beam.hot {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(255, 198, 92, 0.16) 45%,
+    rgba(255, 168, 56, 0.44) 100%
+  );
+  animation: tawBeamPulse 1.15s ease-out both;
+}
+
+.taw-feast-beam.cold {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(232, 246, 255, 0.16) 45%,
+    rgba(220, 242, 255, 0.42) 100%
+  );
+  animation: tawBeamPulse 1.15s ease-out both;
+}
+
+@keyframes tawBeamPulse {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.45);
+  }
+  28% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1.06);
+  }
+  100% {
+    opacity: 0.28;
+    transform: translateX(-50%) scaleX(0.92);
+  }
+}
+
+/* Impact Ripple Across the Marble Ring */
+.taw-feast-ripple {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  width: 112%;
+  height: 44px;
+  border-radius: 50%;
+  transform: translateX(-50%) scale(0.4);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.taw-feast-ripple.hot {
+  border: 2px solid #ffd87a;
+  box-shadow: 0 0 22px rgba(255, 162, 42, 0.8);
+  animation: tawTouchdownRipple 0.95s ease-out 0.28s both;
+}
+
+.taw-feast-ripple.cold {
+  border: 2px solid #e6f6ff;
+  box-shadow: 0 0 22px rgba(224, 244, 255, 0.78);
+  animation: tawTouchdownRipple 0.95s ease-out 0.28s both;
+}
+
+@keyframes tawTouchdownRipple {
+  0% {
+    opacity: 0.95;
+    transform: translateX(-50%) scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scale(1.38);
+  }
+}
+
+/* Slow Teleport-Down Dish Orb / Plated Portrait */
+.taw-landed-dish {
+  position: relative;
+  z-index: 3;
+  width: clamp(76px, min(18.5cqw, 30cqh), 174px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(244, 203, 126, 0.88);
+  background: #0d0906;
+  box-shadow:
+    0 18px 34px rgba(0, 0, 0, 0.82),
+    0 0 24px rgba(255, 168, 56, 0.32);
+  animation: tawDishTeleportDown 0.92s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.taw-plate-slot.filled.cold .taw-landed-dish {
+  border-radius: 22px;
+  aspect-ratio: 4 / 5;
+  width: clamp(68px, min(15.5cqw, 26cqh), 146px);
+  border-color: rgba(232, 246, 255, 0.82);
+  box-shadow:
+    0 18px 34px rgba(0, 0, 0, 0.82),
+    0 0 26px rgba(224, 245, 255, 0.32),
+    inset 0 0 18px rgba(255, 255, 255, 0.16);
+}
+
+.taw-landed-dish img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@keyframes tawDishTeleportDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-78px) scale(0.76);
+    filter: brightness(1.45) blur(4px);
+  }
+  42% {
+    opacity: 1;
+    filter: brightness(1.12) blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: brightness(1) blur(0);
+  }
+}
+
+/* Remove Dish Button */
+.taw-dish-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  z-index: 6;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 224, 152, 0.8);
+  background: #140b07;
+  color: #fff6e4;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.taw-dish-remove:hover {
+  transform: scale(1.1);
+  background: #c8321b;
+}
+
+/* HOT FOOD: Rising Warm Wok Steam / Smoke Plumes */
+.taw-feast-steam {
+  position: absolute;
+  bottom: 66%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 110%;
+  height: clamp(68px, 18cqh, 130px);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.taw-feast-steam i {
+  position: absolute;
+  bottom: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 240, 212, 0.42) 0%,
+    rgba(255, 214, 165, 0.16) 48%,
+    transparent 74%
+  );
+  filter: blur(8px);
+  animation: tawHotSteamRise 3.1s ease-out infinite;
+}
+
+.taw-feast-steam i:nth-child(1) {
+  left: 18%;
+  width: 46%;
+  height: 54%;
+  animation-delay: 0s;
+}
+.taw-feast-steam i:nth-child(2) {
+  left: 36%;
+  width: 52%;
+  height: 62%;
+  animation-delay: 0.95s;
+}
+.taw-feast-steam i:nth-child(3) {
+  left: 26%;
+  width: 42%;
+  height: 48%;
+  animation-delay: 1.95s;
+}
+
+@keyframes tawHotSteamRise {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.65);
+  }
+  26% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-72px) translateX(8px) scale(1.42);
+  }
+}
+
+/* COLD DRINKS: Realistic Sinking Frost Mist & Sparkling Condensation */
+.taw-feast-frost {
+  position: absolute;
+  inset: -12% -18% -14%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.taw-feast-frost i {
+  position: absolute;
+  bottom: 6%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(240, 250, 255, 0.42) 0%,
+    rgba(210, 238, 252, 0.18) 50%,
+    transparent 76%
+  );
+  filter: blur(7px);
+  animation: tawColdMistDrift 3.4s ease-in-out infinite;
+}
+
+.taw-feast-frost i:nth-child(1) {
+  left: 4%;
+  width: 56%;
+  height: 36%;
+  animation-delay: 0s;
+}
+.taw-feast-frost i:nth-child(2) {
+  right: 4%;
+  width: 58%;
+  height: 38%;
+  animation-delay: 1.2s;
+}
+.taw-feast-frost i:nth-child(3) {
+  left: 24%;
+  top: 20%;
+  width: 46%;
+  height: 34%;
+  animation-delay: 2.1s;
+}
+
+@keyframes tawColdMistDrift {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.78);
+  }
+  35% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(20px) scale(1.3);
+  }
+}
+
+.taw-cold-badge {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(12, 22, 26, 0.88);
+  border: 1px solid rgba(226, 244, 255, 0.72);
+  color: #edf8ff;
+  font-family: var(--taw-font-mono, monospace);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ================================================================
+   BOTTOM HORIZONTAL SWIPEABLE DISH DOCK (ZERO VERTICAL SCROLLBOX!)
+================================================================ */
+.taw-feast-dock {
+  position: relative;
+  z-index: 5;
+  flex-shrink: 0;
+  padding: clamp(8px, 1.4cqh, 14px) clamp(12px, 2cqw, 24px) clamp(10px, 1.8cqh, 16px);
+  background: linear-gradient(180deg, rgba(14, 10, 7, 0.94) 0%, #090604 100%);
+  border-top: 1px solid rgba(232, 190, 102, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(7px, 1.2cqh, 11px);
+}
+
+.taw-feast-dock-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.taw-feast-dock-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.taw-feast-cat-btn {
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 190, 102, 0.24);
+  background: #15100c;
+  color: rgba(251, 243, 228, 0.8);
+  font-family: var(--taw-font-mono, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.taw-feast-cat-btn:hover {
+  border-color: rgba(232, 190, 102, 0.65);
+  color: #fffaf0;
+}
+
+.taw-feast-cat-btn.active {
+  background: #e8be66;
+  border-color: #f6d586;
+  color: #090604;
+}
+
+.taw-feast-dock-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.taw-feast-strip-wrap {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.taw-strip-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 190, 102, 0.36);
+  background: #15100c;
+  color: #f4cb7e;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.taw-strip-arrow:hover {
+  background: #e8be66;
+  color: #090604;
+}
+
+@media (max-width: 767px) {
+  .taw-strip-arrow {
+    display: none;
+  }
+}
+
+.taw-feast-strip {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  padding: 2px 1px;
+}
+
+.taw-feast-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.taw-feast-chip {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(142px, 14cqw, 186px);
+  padding: 6px 9px 6px 6px;
+  border-radius: 13px;
+  border: 1px solid rgba(232, 190, 102, 0.22);
+  background: #15100c;
+  color: #fff6e4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.taw-feast-chip:hover {
+  transform: translateY(-2px);
+  border-color: #e8be66;
+  background: #1e1610;
+}
+
+.taw-feast-chip.picked {
+  border-color: #f4cb7e;
+  box-shadow: inset 0 0 0 1px rgba(244, 203, 126, 0.4);
+}
+
+.taw-feast-chip img {
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.taw-feast-chip-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.taw-feast-chip-name {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.18;
+  color: #fff6e4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.taw-feast-chip-price {
+  font-family: var(--taw-font-mono, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  color: #e8be66;
+}
+
+.taw-feast-chip-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #e8be66;
+  color: #090604;
+  font-family: var(--taw-font-mono, monospace);
+  font-size: 10px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
+}
+
+/* Primary Blazing Ember Crimson Unlock CTA */
+.taw-feast-cta {
+  flex-shrink: 0;
+  min-height: 46px;
+  padding: 0 clamp(16px, 2cqw, 24px);
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 214, 140, 0.65);
+  background: linear-gradient(120deg, #d1361c 0%, #9c1808 100%);
+  color: #fff9ef;
+  font-family: var(--font-display);
+  font-size: clamp(11.5px, 1.05cqw, 13.5px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(176, 28, 10, 0.55);
+  transition: all 0.22s ease;
+}
+
+.taw-feast-cta:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.taw-feast-cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.taw-feast-cta.added {
+  background: linear-gradient(120deg, #247866, #18574a);
+  border-color: #9ff0db;
+  opacity: 1;
+}
+
+@media (max-width: 819px) {
+  .taw-feast-top {
+    padding: 8px 12px 6px;
+  }
+  .taw-feast-counter-txt {
+    display: none;
+  }
+  .taw-feast-dock-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .taw-feast-chip {
+    width: 132px;
+    padding: 5px 7px 5px 5px;
+  }
+  .taw-feast-chip img {
+    width: 36px;
+    height: 36px;
+  }
+  .taw-feast-cta {
+    width: 100%;
+    min-height: 40px;
+    font-size: 11.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .taw-plate-slot.next-empty .taw-plate-ring,
+  .taw-feast-beam,
+  .taw-feast-ripple,
+  .taw-landed-dish,
+  .taw-feast-steam i,
+  .taw-feast-frost i {
+    animation: none !important;
+  }
+}

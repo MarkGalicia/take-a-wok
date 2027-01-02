@@ -16,39 +16,63 @@ export function BrandLogo({ href = ROUTES.home, className, variant = "default" }
     <Link
       href={href}
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap transition-opacity hover:opacity-90 sm:gap-2.5",
-        isCinema ? "text-[#F7E3BA]" : "text-foreground",
+        "group inline-flex shrink-0 items-center gap-2 whitespace-nowrap transition-opacity hover:opacity-95 sm:gap-2.5",
+        isCinema ? "text-[#FFF6E3]" : "text-foreground",
         className
       )}
     >
       <span
         className={cn(
-          "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border sm:h-7 sm:w-7",
+          "relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border sm:h-9 sm:w-9",
           isCinema
-            ? "border-[#E8BE66]/70 bg-[#080503] shadow-[0_0_12px_rgba(232,190,102,0.22)]"
-            : "border-[#E8BE66]/60 bg-[#080503]"
+            ? "border-[#E8BE66]/80 bg-gradient-to-b from-[#1E130B] to-[#080503] shadow-[0_0_16px_rgba(255,132,36,0.32)]"
+            : "border-[#E8BE66]/70 bg-[#0A0705]"
         )}
         aria-hidden="true"
       >
-        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none">
-          <circle cx="12" cy="12" r="8.5" stroke="#E8BE66" strokeWidth="1.6" strokeOpacity="0.9" />
+        <svg viewBox="0 0 32 32" className="h-5 w-5 sm:h-6 sm:w-6" fill="none">
+          <defs>
+            <linearGradient
+              id="tawFlameGrad"
+              x1="16"
+              y1="4"
+              x2="16"
+              y2="21"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#FFF2B2" />
+              <stop offset="48%" stopColor="#FF9E2C" />
+              <stop offset="100%" stopColor="#D63616" />
+            </linearGradient>
+            <linearGradient
+              id="tawWokGold"
+              x1="6"
+              y1="20"
+              x2="26"
+              y2="26"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#FCE7B0" />
+              <stop offset="50%" stopColor="#E8BE66" />
+              <stop offset="100%" stopColor="#9A681D" />
+            </linearGradient>
+          </defs>
           <path
-            d="M6.5 13.5c1.8 2.8 4.4 4.2 5.5 4.2s3.7-1.4 5.5-4.2"
-            stroke="#FCF0CC"
-            strokeWidth="1.6"
-            strokeLinecap="round"
+            d="M16 4.5c2.2 3.1 4.9 5.5 4.9 9.1a4.9 4.9 0 1 1-9.8 0c0-1.9.8-3.5 1.8-5.1.1 1.7 1.1 2.7 2.1 2.9-.5-2.3.1-4.8 1-6.9Z"
+            fill="url(#tawFlameGrad)"
           />
           <path
-            d="M9.8 9.2c0-1.6 2.2-2.6 2.2-4 0 1.4 2.2 2.4 2.2 4a2.2 2.2 0 1 1-4.4 0Z"
-            fill="#E8BE66"
+            d="M6.5 19.8h19c-.9 3.6-4.7 6.2-9.5 6.2s-8.6-2.6-9.5-6.2Z"
+            fill="url(#tawWokGold)"
           />
+          <path d="M24.2 19.8 28.5 17.5" stroke="#F4CE7C" strokeWidth="1.9" strokeLinecap="round" />
         </svg>
       </span>
       <span
         className={cn(
-          "font-display text-[11.5px] font-bold tracking-[0.11em] uppercase sm:text-[15px] sm:tracking-[0.14em]",
+          "font-display text-sm font-bold tracking-[0.14em] uppercase sm:text-base",
           isCinema
-            ? "bg-gradient-to-b from-[#FCF3D9] via-[#E8BE66] to-[#C88E32] bg-clip-text text-transparent"
+            ? "bg-gradient-to-b from-[#FFF7E2] via-[#F2CA74] to-[#BD8328] bg-clip-text text-transparent"
             : "text-foreground"
         )}
       >

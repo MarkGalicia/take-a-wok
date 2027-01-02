@@ -1,0 +1,468 @@
+/* ================================================================
+   TAKE A WOK — OPTION 2: LANTERN ARCH MEDALLION & SCULPTED SERIF NAVBAR
+   Strict 60/30/10 + Flame Culinary Palette (Zero Blue, Zero Purple)
+================================================================ */
+
+.taw-nav-header {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 55;
+  height: var(--taw-nav-h, 72px);
+  background: linear-gradient(180deg, rgba(14, 9, 6, 0.97) 0%, rgba(8, 5, 3, 0.94) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(232, 190, 102, 0.22);
+  border-bottom: 1.5px solid rgba(232, 190, 102, 0.42);
+  box-shadow:
+    0 10px 34px rgba(0, 0, 0, 0.68),
+    0 2px 18px rgba(255, 122, 26, 0.14);
+  transition:
+    background 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.taw-nav-header.scrolled {
+  background: linear-gradient(180deg, rgba(10, 6, 4, 0.98) 0%, rgba(6, 4, 3, 0.97) 100%);
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.8),
+    0 1px 22px rgba(255, 132, 36, 0.2);
+}
+
+/* Warm glowing golden-ember bottom shimmer line */
+.taw-nav-glow-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 2%,
+    rgba(232, 190, 102, 0.48) 18%,
+    rgba(255, 166, 62, 0.95) 50%,
+    rgba(232, 190, 102, 0.48) 82%,
+    transparent 98%
+  );
+  opacity: 0.85;
+}
+
+.taw-nav-inner {
+  position: relative;
+  margin: 0 auto;
+  max-width: 1520px;
+  height: 100%;
+  padding: 0 clamp(10px, 1.8vw, 24px);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(8px, 1.4vw, 20px);
+}
+
+/* Ornamental Brass Night-Market Lattice End-Caps (Desktop >= 1120px) */
+.taw-nav-lattice {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 54px;
+  height: 52px;
+  pointer-events: none;
+  opacity: 0.72;
+  display: none;
+}
+
+@media (min-width: 1180px) {
+  .taw-nav-lattice {
+    display: block;
+  }
+  .taw-nav-inner {
+    padding-inline: 76px;
+  }
+}
+
+.taw-nav-lattice.left {
+  left: 12px;
+}
+
+.taw-nav-lattice.right {
+  right: 12px;
+  transform: translateY(-50%) scaleX(-1);
+}
+
+/* Full-Span Left & Right Navigation Wings */
+.taw-nav-wing {
+  display: none;
+  align-items: center;
+  justify-content: space-evenly;
+  min-width: 0;
+  gap: clamp(4px, 0.9vw, 14px);
+}
+
+@media (min-width: 768px) {
+  .taw-nav-wing {
+    display: flex;
+  }
+}
+
+.taw-nav-diamond {
+  color: #e8be66;
+  font-size: 9px;
+  line-height: 1;
+  opacity: 0.72;
+  user-select: none;
+  flex-shrink: 0;
+  text-shadow: 0 0 8px rgba(255, 168, 56, 0.55);
+}
+
+/* Sculpted High-Contrast Cinzel Display Serif Links */
+.taw-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 5px clamp(8px, 1vw, 14px);
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: var(--font-display);
+  font-size: clamp(12.5px, 1.05vw, 15.5px);
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff6e4;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+  transition:
+    color 0.22s ease,
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.2s ease;
+}
+
+.taw-nav-link:hover {
+  color: #ffe39e;
+  border-color: rgba(232, 190, 102, 0.38);
+  background: rgba(232, 190, 102, 0.08);
+  text-shadow: 0 0 14px rgba(255, 166, 62, 0.45);
+}
+
+.taw-nav-link:focus-visible {
+  outline: 2px solid #ffe7a9;
+  outline-offset: 2px;
+}
+
+/* Active Ornate Gold-Ember Plaque + Pulsing Flame Drop */
+.taw-nav-link.active {
+  color: #fffaf0;
+  border-color: rgba(244, 203, 126, 0.72);
+  background: linear-gradient(135deg, rgba(64, 34, 14, 0.78), rgba(22, 13, 7, 0.92));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 168, 0.35),
+    0 0 18px rgba(255, 122, 26, 0.28);
+}
+
+.taw-nav-link.active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 8px;
+  height: 11px;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 50% 65%, #fff5be 0%, #ff9929 45%, #d63214 95%);
+  box-shadow: 0 0 12px 2px rgba(255, 118, 24, 0.85);
+  animation: tawEmberPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes tawEmberPulse {
+  0%,
+  100% {
+    transform: translateX(-50%) scale(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: translateX(-50%) scale(1.18) translateY(-1px);
+    opacity: 1;
+  }
+}
+
+/* Blazing Ember Crimson Primary Order CTA (Bold Cinzel Serif) */
+.taw-nav-order-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 clamp(12px, 1.35vw, 20px);
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 214, 140, 0.72);
+  background: linear-gradient(125deg, #d1361c 0%, #a51c0a 56%, #7d1005 100%);
+  color: #fff9ef;
+  font-family: var(--font-display);
+  font-size: clamp(12px, 0.98vw, 14px);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 178, 0.45),
+    0 6px 22px rgba(176, 28, 10, 0.56),
+    0 0 16px rgba(255, 112, 26, 0.25);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+.taw-nav-order-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 186, 0.58),
+    0 10px 26px rgba(196, 36, 14, 0.68),
+    0 0 22px rgba(255, 128, 32, 0.42);
+}
+
+.taw-nav-order-btn:focus-visible {
+  outline: 2px solid #ffe7a9;
+  outline-offset: 2px;
+}
+
+/* ================================================================
+   CENTER SCULPTED 24K GOLD LANTERN PAVILION ARCH MEDALLION
+================================================================ */
+.taw-crest-link {
+  position: relative;
+  z-index: 6;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 18px 8px;
+  margin-top: 10px;
+  border-radius: 14px 14px 20px 20px;
+  background: radial-gradient(ellipse 88% 72% at 50% 24%, rgba(52, 24, 10, 0.96), #0b0705 78%);
+  border: 1.5px solid rgba(232, 190, 102, 0.82);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.82),
+    0 0 24px rgba(255, 126, 28, 0.28),
+    inset 0 1px 0 rgba(255, 236, 178, 0.45);
+  text-decoration: none;
+  transition:
+    transform 0.24s ease,
+    box-shadow 0.24s ease;
+}
+
+.taw-crest-link:hover {
+  transform: translateY(-1px) scale(1.02);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.85),
+    0 0 32px rgba(255, 142, 38, 0.42),
+    inset 0 1px 0 rgba(255, 242, 196, 0.65);
+}
+
+.taw-crest-roof {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 118%;
+  height: 18px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.8));
+}
+
+.taw-crest-flame-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  margin-top: 2px;
+}
+
+.taw-crest-flame {
+  width: 30px;
+  height: 24px;
+  filter: drop-shadow(0 0 8px rgba(255, 132, 28, 0.8));
+  animation: tawWokFlameDance 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes tawWokFlameDance {
+  0% {
+    transform: scale(0.96) translateY(0.5px);
+    filter: drop-shadow(0 0 7px rgba(255, 122, 24, 0.72));
+  }
+  100% {
+    transform: scale(1.06) translateY(-1px);
+    filter: drop-shadow(0 0 13px rgba(255, 178, 56, 0.95));
+  }
+}
+
+.taw-crest-word-top {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  background: linear-gradient(180deg, #fff9e6 0%, #f1c76e 55%, #b87e22 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-top: 1px;
+}
+
+.taw-crest-word-bot {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: 0.14em;
+  background: linear-gradient(180deg, #fff7df 0%, #f2ca72 52%, #b57b20 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
+}
+
+/* ================================================================
+   MOBILE HEADER & SCULPTED SERIF FLAME DRAWER (< 768px)
+================================================================ */
+.taw-nav-mob-left,
+.taw-nav-mob-right {
+  display: flex;
+  align-items: center;
+}
+
+.taw-nav-mob-right {
+  justify-content: flex-end;
+}
+
+@media (min-width: 768px) {
+  .taw-nav-mob-left,
+  .taw-nav-mob-right {
+    display: none;
+  }
+}
+
+.taw-mob-menu-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  border: 1px solid rgba(232, 190, 102, 0.42);
+  background: rgba(21, 16, 12, 0.92);
+  color: #fce8ba;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.taw-mob-menu-btn:hover {
+  border-color: #e8be66;
+  color: #fffaf0;
+}
+
+@media (max-width: 767px) {
+  .taw-crest-link {
+    padding: 3px 13px 6px;
+    margin-top: 8px;
+  }
+  .taw-crest-flame-wrap {
+    height: 17px;
+  }
+  .taw-crest-flame {
+    width: 24px;
+    height: 19px;
+  }
+  .taw-crest-word-top {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+  }
+  .taw-crest-word-bot {
+    font-size: 14.5px;
+  }
+  .taw-nav-order-btn {
+    min-height: 36px;
+    padding: 0 13px;
+    font-size: 11px;
+  }
+}
+
+.taw-mob-drawer {
+  position: fixed;
+  top: var(--taw-nav-h, 60px);
+  left: 10px;
+  right: 10px;
+  z-index: 54;
+  padding: 22px 16px 18px;
+  border-radius: 0 0 20px 20px;
+  border: 1.5px solid rgba(232, 190, 102, 0.52);
+  border-top: none;
+  background: linear-gradient(180deg, rgba(16, 10, 7, 0.98) 0%, rgba(8, 5, 3, 0.98) 100%);
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.85),
+    0 0 24px rgba(255, 122, 26, 0.18);
+  backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: tawDrawerDrop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes tawDrawerDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.taw-mob-drawer-link {
+  width: 100%;
+  max-width: 280px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff6e4;
+  transition: all 0.2s ease;
+}
+
+.taw-mob-drawer-link.active {
+  border-color: rgba(244, 203, 126, 0.72);
+  background: linear-gradient(135deg, rgba(64, 34, 14, 0.78), rgba(22, 13, 7, 0.92));
+  box-shadow: 0 0 18px rgba(255, 122, 26, 0.24);
+}
+
+.taw-mob-drawer-foot {
+  margin-top: 8px;
+  padding-top: 12px;
+  width: 100%;
+  border-top: 1px solid rgba(232, 190, 102, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .taw-crest-flame,
+  .taw-nav-link.active::after,
+  .taw-mob-drawer {
+    animation: none !important;
+  }
+}
