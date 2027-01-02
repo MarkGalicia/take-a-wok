@@ -4,6 +4,7 @@
 import * as React from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
   ChefHat,
@@ -26,6 +27,8 @@ import {
   saveSoldOutDishIds,
   signOutTakeAWok,
   TAW_STAFF_PRESETS,
+  TICKETS_EVENT,
+  updatePortalTicketStatus,
   useTakeAWokAccess,
   type TawPortalOrderTicket,
 } from "@/lib/auth/take-a-wok-access";
@@ -33,18 +36,26 @@ import { TAW_CATEGORIES } from "@/lib/menu/take-a-wok-menu-data";
 import { cn } from "@/lib/utils/cn";
 import "./take-a-wok-portal-view.css";
 
+const DECLINE_REASONS = [
+  "Item sold out — please swap",
+  "Delivery address needs landmark",
+  "Kitchen at peak — confirm 25m wait",
+] as const;
+
 const NEXT_STATUS: Record<TawPortalOrderTicket["status"], TawPortalOrderTicket["status"]> = {
   new: "firing",
   firing: "ready",
   ready: "completed",
   completed: "completed",
+  declined: "firing",
 };
 
 const NEXT_LABEL: Record<TawPortalOrderTicket["status"], string> = {
-  new: "Accept & Fire Wok",
+  new: "Approve & Fire Wok",
   firing: "Mark Ready",
   ready: "Complete Order",
   completed: "Completed",
+  declined: "Re-Approve & Fire",
 };
 
 const STATUS_LABEL: Record<TawPortalOrderTicket["status"], string> = {
@@ -52,7 +63,16 @@ const STATUS_LABEL: Record<TawPortalOrderTicket["status"], string> = {
   firing: "Wok Firing",
   ready: "Ready",
   completed: "Done",
+  declined: "Needs Info",
 };
+
+function formatShortTime(): string {
+  try {
+    return new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  } catch {
+    return "Just now";
+  }
+}
 
 const FEATURED_STOCK_ITEMS = TAW_CATEGORIES.flatMap((cat) =>
   cat.drillItems.slice(0, 2).map((item) => ({
@@ -68,27 +88,47 @@ export function TakeAWokPortalView() {
   const session = useTakeAWokAccess();
   const [tickets, setTickets] = React.useState<TawPortalOrderTicket[]>([]);
   const [soldOutIds, setSoldOutIds] = React.useState<string[]>([]);
+  const [declineOpenId, setDeclineOpenId] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    const id = window.requestAnimationFrame(() => {
+    const syncTickets = () => {
       setTickets(getPortalTickets());
+    };
+    const id = window.requestAnimationFrame(() => {
+      syncTickets();
       setSoldOutIds(getSoldOutDishIds());
     });
-    return () => window.cancelAnimationFrame(id);
+    window.addEventListener(TICKETS_EVENT, syncTickets);
+    window.addEventListener("storage", syncTickets);
+    return () => {
+      window.cancelAnimationFrame(id);
+      window.removeEventListener(TICKETS_EVENT, syncTickets);
+      window.removeEventListener("storage", syncTickets);
+    };
   }, []);
 
   const isEmployee = session?.role === "employee";
   const isAdmin = session?.role === "admin";
   const hasAccess = isEmployee || isAdmin;
 
-  const advanceTicket = (ticketId: string) => {
-    setTickets((prev) => {
-      const next = prev.map((t) =>
-        t.id === ticketId ? { ...t, status: NEXT_STATUS[t.status] } : t
-      );
-      savePortalTickets(next);
-      return next;
-    });
+  const advanceTicket = (ticket: TawPortalOrderTicket) => {
+    const targetStatus = NEXT_STATUS[ticket.status];
+    const extra =
+      targetStatus === "firing"
+        ? {
+            approvedBy: session?.displayName ?? "Kitchen Staff",
+            approvedAtLabel: formatShortTime(),
+          }
+        : undefined;
+    const next = updatePortalTicketStatus(ticket.id, targetStatus, extra);
+    setTickets(next);
+    if (declineOpenId === ticket.id) setDeclineOpenId(null);
+  };
+
+  const declineTicket = (ticketId: string, reason: string) => {
+    const next = updatePortalTicketStatus(ticketId, "declined", { declineReason: reason });
+    setTickets(next);
+    setDeclineOpenId(null);
   };
 
   const addWalkInTicket = () => {
@@ -281,28 +321,74 @@ export function TakeAWokPortalView() {
                   <span>
                     {ticket.orderMode.toUpperCase()} · {ticket.locationNote}
                   </span>
+                  {ticket.phone ? <span className="taw-ticket-contact">{ticket.phone}</span> : null}
+                  {ticket.kitchenNote ? (
+                    <span className="taw-ticket-note">Note: {ticket.kitchenNote}</span>
+                  ) : null}
                 </div>
 
                 <p className="taw-ticket-items">{ticket.itemsSummary}</p>
 
+                {ticket.status === "declined" && ticket.declineReason ? (
+                  <p className="taw-ticket-decline-msg">Flagged: {ticket.declineReason}</p>
+                ) : null}
+
+                {ticket.status === "new" && declineOpenId === ticket.id ? (
+                  <div className="taw-decline-chips" role="group" aria-label="Select reason">
+                    {DECLINE_REASONS.map((reason) => (
+                      <button
+                        key={reason}
+                        type="button"
+                        className="taw-decline-chip"
+                        onClick={() => declineTicket(ticket.id, reason)}
+                      >
+                        {reason}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+
                 <div className="taw-ticket-foot">
                   <div>
                     <span className="taw-ticket-price">₱{ticket.totalPhp}</span>
-                    <span className="taw-ticket-time">{ticket.createdAtLabel}</span>
+                    <span className="taw-ticket-time">
+                      {ticket.approvedBy && ticket.status !== "new" && ticket.status !== "declined"
+                        ? `Approved by ${ticket.approvedBy}`
+                        : ticket.createdAtLabel}
+                    </span>
                   </div>
-                  <button
-                    type="button"
-                    disabled={ticket.status === "completed"}
-                    className={cn("taw-ticket-action", ticket.status === "completed" && "is-done")}
-                    onClick={() => advanceTicket(ticket.id)}
-                  >
-                    {ticket.status === "completed" ? (
-                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <Flame className="h-4 w-4" aria-hidden="true" />
-                    )}
-                    <span>{NEXT_LABEL[ticket.status]}</span>
-                  </button>
+                  <div className="taw-ticket-btn-group">
+                    {ticket.status === "new" ? (
+                      <button
+                        type="button"
+                        className="taw-ticket-decline-btn"
+                        data-ticket-decline={ticket.id}
+                        onClick={() =>
+                          setDeclineOpenId((cur) => (cur === ticket.id ? null : ticket.id))
+                        }
+                      >
+                        <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{declineOpenId === ticket.id ? "Cancel" : "Flag"}</span>
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      disabled={ticket.status === "completed"}
+                      className={cn(
+                        "taw-ticket-action",
+                        ticket.status === "completed" && "is-done"
+                      )}
+                      data-ticket-approve={ticket.id}
+                      onClick={() => advanceTicket(ticket)}
+                    >
+                      {ticket.status === "completed" ? (
+                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Flame className="h-4 w-4" aria-hidden="true" />
+                      )}
+                      <span>{NEXT_LABEL[ticket.status]}</span>
+                    </button>
+                  </div>
                 </div>
               </article>
             ))}

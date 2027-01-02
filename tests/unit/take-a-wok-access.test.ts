@@ -1,12 +1,16 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   continueAsGuestSession,
+  getPortalTicketById,
+  getPortalTickets,
   getTakeAWokSession,
   registerCustomerAccount,
   signInCustomerAccount,
   signInRoleById,
   signOutTakeAWok,
+  submitTrayOrderTicket,
   updateCustomerOrderInfo,
+  updatePortalTicketStatus,
 } from "@/lib/auth/take-a-wok-access";
 
 describe("Take A Wok privacy-first access engine", () => {
@@ -69,5 +73,45 @@ describe("Take A Wok privacy-first access engine", () => {
     const guest = continueAsGuestSession();
     expect(guest.role).toBe("guest");
     expect(getTakeAWokSession()?.role).toBe("guest");
+  });
+
+  it("submits tray tickets and syncs approve/ready and decline transitions", () => {
+    const ticket = submitTrayOrderTicket({
+      id: "TAW-556",
+      customerName: "Mark Galicia",
+      orderMode: "delivery",
+      locationNote: "148 Aurora Blvd, San Juan",
+      itemsSummary: "TAW 3-Item Feast Bundle + Strawberry Soda",
+      totalPhp: 765,
+      isFeastBundle: true,
+      status: "new",
+      createdAtLabel: "Just now",
+      phone: "0917 555 0192",
+      kitchenNote: "Extra chili oil",
+      savingsPhp: 25,
+      itemCount: 2,
+    });
+
+    expect(ticket.id).toBe("TAW-556");
+    expect(getPortalTickets()[0]?.id).toBe("TAW-556");
+    expect(getPortalTicketById("TAW-556")?.status).toBe("new");
+
+    updatePortalTicketStatus("TAW-556", "declined", {
+      declineReason: "Item sold out — please swap",
+    });
+    expect(getPortalTicketById("TAW-556")?.status).toBe("declined");
+    expect(getPortalTicketById("TAW-556")?.declineReason).toMatch(/sold out/i);
+
+    updatePortalTicketStatus("TAW-556", "firing", {
+      approvedBy: "Chef Marco",
+      approvedAtLabel: "10:52 PM",
+    });
+    const approved = getPortalTicketById("TAW-556");
+    expect(approved?.status).toBe("firing");
+    expect(approved?.approvedBy).toBe("Chef Marco");
+    expect(approved?.declineReason).toBeUndefined();
+
+    updatePortalTicketStatus("TAW-556", "ready");
+    expect(getPortalTicketById("TAW-556")?.status).toBe("ready");
   });
 });
