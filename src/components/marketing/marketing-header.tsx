@@ -43,10 +43,10 @@ export function MarketingHeader({ isAuthenticated = false }: MarketingHeaderProp
                 Sign in
               </Link>
               <Link
-                href={ROUTES.signUp}
-                className="inline-flex min-h-[34px] items-center rounded-full bg-[#E8BE66] px-3 text-[11px] font-semibold tracking-[0.03em] whitespace-nowrap text-[#080503] transition hover:bg-[#F5D383] sm:min-h-[38px] sm:px-4 sm:text-xs"
+                href="/#menuBoard"
+                className="inline-flex min-h-[34px] items-center rounded-full border border-[#FFD48C]/45 bg-gradient-to-r from-[#C8321B] to-[#961608] px-3 text-[11px] font-semibold tracking-[0.04em] whitespace-nowrap text-[#FFF9EF] shadow-[0_6px_18px_rgba(150,22,8,0.45)] transition hover:from-[#D63920] hover:to-[#A81C0C] sm:min-h-[38px] sm:px-4 sm:text-xs"
               >
-                Order Access
+                Order Menu
               </Link>
             </>
           )}

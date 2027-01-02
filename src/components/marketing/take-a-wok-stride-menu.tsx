@@ -1155,15 +1155,18 @@ export function TakeAWokStrideMenu() {
 
     CATS.forEach((cat, i) => {
       const card = document.createElement("article");
-      card.className = "taw-card" + (i === 0 ? " live selected" : "");
-      card.style.setProperty("--c", cat.accent);
+      card.className = "taw-card" + (i === 0 ? " selected" : "");
       card.innerHTML = `
-        <h3 class="taw-card-name">${cat.shortLines.join("<br/>")}</h3>
-        <span class="taw-card-price">FROM ₱${cat.startingPrice} · ${cat.drillItems.length} ITEMS</span>
         <div class="taw-pk"><img src="${cat.image}" alt="${cat.name}" decoding="async" /></div>
-        <button type="button" class="taw-add-btn" aria-label="Add ${cat.signatureItem.name} to tray">+</button>
+        <h3 class="taw-card-name">${cat.shortLines.join(" ")}</h3>
+        <span class="taw-card-price">FROM ₱${cat.startingPrice} · ${cat.drillItems.length} ITEMS</span>
+        <div class="taw-card-foot">
+          <button type="button" class="taw-walk-btn">Walk In →</button>
+          <button type="button" class="taw-add-btn" aria-label="Quick-add ${cat.signatureItem.name} to tray">+</button>
+        </div>
       `;
       const pk = card.querySelector<HTMLElement>(".taw-pk")!;
+      const walkBtn = card.querySelector<HTMLButtonElement>(".taw-walk-btn")!;
       const addBtn = card.querySelector<HTMLButtonElement>(".taw-add-btn")!;
 
       card.addEventListener("pointermove", (e) => {
@@ -1173,7 +1176,7 @@ export function TakeAWokStrideMenu() {
         const y = (e.clientY - r.top) / r.height - 0.5;
         hoverCardIdx = i;
         hoverTilt = { x, y };
-        card.style.transform = `translateY(-8px) rotateX(${(-y * 12).toFixed(2)}deg) rotateY(${(x * 12).toFixed(2)}deg)`;
+        card.style.transform = `translateY(-6px) rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg)`;
         card.style.boxShadow = "0 24px 42px -16px rgba(0,0,0,0.65)";
       });
       card.addEventListener("pointerleave", () => {
@@ -1184,15 +1187,21 @@ export function TakeAWokStrideMenu() {
         card.style.transform = "";
         card.style.boxShadow = "";
       });
-      card.addEventListener("click", (e) => {
-        if ((e.target as HTMLElement).closest(".taw-add-btn")) return;
+      const openKitchen = () => {
         cardPoke = { idx: i, start: performance.now() };
         activeCatIdx = i;
         cardEls.forEach((el, k) => {
-          el.classList.toggle("live", k === i);
           el.classList.toggle("selected", k === i);
         });
         setMenuFilter(cat.id, true);
+      };
+      card.addEventListener("click", (e) => {
+        if ((e.target as HTMLElement).closest(".taw-add-btn")) return;
+        openKitchen();
+      });
+      walkBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openKitchen();
       });
       addBtn.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -2304,8 +2313,6 @@ export function TakeAWokStrideMenu() {
         const pkRect = pkEls[activeCatIdx]!.getBoundingClientRect();
         const nearestTurn = Math.round(stB.ry / 360) * 360;
         const isHover = hoverCardIdx === activeCatIdx;
-        const pkInView =
-          pkRect.bottom > -40 && pkRect.top < vh + 40 && pkRect.right > 0 && pkRect.left < vw;
         const stC: CardPlacement = {
           x: pkRect.left + pkRect.width / 2,
           y: pkRect.top + pkRect.height / 2,
@@ -2314,8 +2321,8 @@ export function TakeAWokStrideMenu() {
           ry: nearestTurn + (isHover ? hoverTilt.x * 14 : 0),
           rx: isHover ? -hoverTilt.y * 14 : 0,
           z: 0,
-          op: pkInView ? 1 : 0,
-          shadow: 0.65,
+          op: 0,
+          shadow: 0,
         };
 
         const blend = (u: CardPlacement, v: CardPlacement, t: number): CardPlacement => ({
